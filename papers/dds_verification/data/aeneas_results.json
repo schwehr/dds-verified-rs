@@ -1,0 +1,43 @@
+{
+  "target": "crates/dds-primitives (full #![no_std], zero-alloc crate)",
+  "charon_wall_s": 1.83,
+  "llbc_bytes": 9559849,
+  "llbc_mib": 9.12,
+  "aeneas_exit_code": 1,
+  "aeneas_wall_s": 150.298,
+  "lean_bytes": 800832,
+  "lean_lines": 17974,
+  "transparent_translated": 622,
+  "transparent_total": 622,
+  "translated_defs": 1155,
+  "external_axioms": 23,
+  "external_axiom_names": [
+    "Array.Insts.CoreHashHash.hash",
+    "Array.Insts.CoreCmpOrd.cmp",
+    "core.fmt.Formatter.debug_c_like_enum_write_str",
+    "Mut0T.Insts.CoreFmtDebug.fmt",
+    "Slice.Insts.CoreFmtDebug.fmt",
+    "U8.Insts.CoreHashHash.hash",
+    "U32.Insts.CoreHashHash.hash",
+    "Isize.Insts.CoreHashHash.hash",
+    "I32.Insts.CoreHashHash.hash",
+    "U16.Insts.CoreHashHash.hash",
+    "Bool.Insts.CoreHashHash.hash",
+    "core.f32.F32.to_bits",
+    "core.f32.F32.from_bits",
+    "core.f64.F64.to_bits",
+    "core.f64.F64.from_bits",
+    "core.num.I16.unsigned_abs",
+    "core.option.Option.Insts.CoreFmtDebug.fmt",
+    "core.option.Option.Insts.CoreHashHash.hash",
+    "core.option.Option.Insts.CoreCmpPartialEqOption.eq",
+    "core.result.Result.is_err",
+    "core.str.error.Utf8Error",
+    "core.str.converts.from_utf8",
+    "core.str.Str.as_bytes"
+  ],
+  "error_count": 1,
+  "errors": [
+    "Could not compute a loop fixed point in 2 iterations"
+  ]
+}

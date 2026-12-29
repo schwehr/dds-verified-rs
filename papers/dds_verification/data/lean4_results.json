@@ -1,0 +1,29 @@
+{
+  "lean_version": "Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "dependencies": "Init-only (0 external Lake packages)",
+  "theorem_count": 19,
+  "theorems": [
+    "DdsProofs.CdrAlign.alignUp_ge",
+    "DdsProofs.CdrAlign.alignUp_mod",
+    "DdsProofs.CdrAlign.alignUp_tight",
+    "DdsProofs.SeqNumBitmap.wordIdx_lt_8",
+    "DdsProofs.SeqNumBitmap.bitPos_lt_32",
+    "DdsProofs.SeqNumBitmap.numWords_le_8",
+    "DdsProofs.SeqNumBitmap.bit_bijection",
+    "DdsProofs.RtpsPorts.default_domain_limit",
+    "DdsProofs.RtpsPorts.unicast_ports_disjoint_same_domain",
+    "DdsProofs.RtpsPorts.multicast_ports_disjoint",
+    "DdsProofs.QosRxo.durLe_refl",
+    "DdsProofs.QosRxo.durLe_trans",
+    "DdsProofs.QosRxo.rxo_reflexive",
+    "DdsProofs.QosRxo.rxo_transitive",
+    "DdsProofs.TsnFrer.priorityToPcp_le_7",
+    "DdsProofs.TsnFrer.tci_roundtrip",
+    "DdsProofs.TsnFrer.frer_first_packet_accepted",
+    "DdsProofs.TsnFrer.frer_immediate_duplicate_rejected",
+    "DdsProofs.TsnFrer.frer_rogue_preserves_recov_seq"
+  ],
+  "sorry_count": 0,
+  "forbidden_axioms": [],
+  "build_wall_s": 0.211
+}

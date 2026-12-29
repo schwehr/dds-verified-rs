@@ -1,0 +1,5 @@
+name = "dds_proofs"
+defaultTargets = ["DdsProofs"]
+
+[[lean_lib]]
+name = "DdsProofs"

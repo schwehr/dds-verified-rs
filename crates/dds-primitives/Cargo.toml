@@ -1,0 +1,10 @@
+[package]
+name = "dds-primitives"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Zero-alloc no_std verified OMG DDS 1.4, RTPS 2.5, and DDS-TSN 1.0 primitives."
+
+[lints]
+workspace = true

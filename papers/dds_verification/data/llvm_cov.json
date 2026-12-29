@@ -1,0 +1,98 @@
+{
+  "llvm_cov_version": "LLVM (http://llvm.org/):\n  LLVM version 23.1.5-rust-1.100.1-stable\n  Optimized build.",
+  "production_summary": {
+    "files": 9,
+    "lines_count": 2600,
+    "lines_covered": 2587,
+    "lines_pct": 99.5,
+    "regions_count": 3348,
+    "regions_covered": 3313,
+    "regions_pct": 98.95,
+    "functions_count": 204,
+    "functions_covered": 204,
+    "functions_pct": 100.0
+  },
+  "files": [
+    {
+      "file": "crates/dds-primitives/src/cdr.rs",
+      "lines_count": 517,
+      "lines_covered": 508,
+      "lines_pct": 98.26,
+      "functions_count": 54,
+      "functions_covered": 54,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-primitives/src/error.rs",
+      "lines_count": 57,
+      "lines_covered": 57,
+      "lines_pct": 100,
+      "functions_count": 4,
+      "functions_covered": 4,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-primitives/src/guid.rs",
+      "lines_count": 78,
+      "lines_covered": 78,
+      "lines_pct": 100,
+      "functions_count": 13,
+      "functions_covered": 13,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-primitives/src/qos.rs",
+      "lines_count": 644,
+      "lines_covered": 643,
+      "lines_pct": 99.84,
+      "functions_count": 30,
+      "functions_covered": 30,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-primitives/src/rtps_wire.rs",
+      "lines_count": 295,
+      "lines_covered": 295,
+      "lines_pct": 100,
+      "functions_count": 16,
+      "functions_covered": 16,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-primitives/src/seq_num.rs",
+      "lines_count": 358,
+      "lines_covered": 355,
+      "lines_pct": 99.16,
+      "functions_count": 32,
+      "functions_covered": 32,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-primitives/src/status.rs",
+      "lines_count": 66,
+      "lines_covered": 66,
+      "lines_pct": 100,
+      "functions_count": 14,
+      "functions_covered": 14,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-primitives/src/time.rs",
+      "lines_count": 262,
+      "lines_covered": 262,
+      "lines_pct": 100,
+      "functions_count": 21,
+      "functions_covered": 21,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-primitives/src/tsn.rs",
+      "lines_count": 323,
+      "lines_covered": 323,
+      "lines_pct": 100,
+      "functions_count": 20,
+      "functions_covered": 20,
+      "functions_pct": 100
+    }
+  ]
+}

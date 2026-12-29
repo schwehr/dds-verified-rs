@@ -18,11 +18,29 @@ Building safety-critical distributed middleware requires reconciling six competi
 
 # Verification-First Architecture {#sec-arch}
 
-*(Populated progressively across Stages 1–6.)*
+`dds-verified-rs` separates protocol primitives from heap-allocated state machines and FFI glue from Commit 1:
+
+1. **`crates/dds-primitives` (Stage 1):** Strictly `#![cfg_attr(not(any(test, kani)), no_std)]`, zero `alloc`, zero external Cargo dependencies, and `#![forbid(unsafe_code)]`. Contains CDR/RTPS slice cursors (`SliceReader`, `SliceWriter`), OMG `ReturnCode` and `StatusMask` bitfields, bounded `Duration`/`Time`, `SequenceNumberSet`/`FragmentNumberSet` RTPS MSB bitmaps, all 8 Request-vs-Offered (`check_rxo_compatibility`) QoS policies plus UTF-8/POSIX partition glob matching (`partition_matches`), and DDS-TSN/IEEE 802.1Q/802.1CB FRER primitives.
+2. **`crates/dds-core` (Stage 2, planned):** Safe (`#![forbid(unsafe_code)]`) DDS 1.4 DCPS entities, bounded caches, Annex B SQL filter engine, full RTPS 2.5 `Stateless`/`Stateful` protocol state machines, SPDP/SEDP discovery, deterministic `InProcessTransport` + UDP transport, and DDS-TSN 1.0 XML/TAS/CBS runtime.
+3. **`crates/dds-rpc` & `crates/dds-monitoring` (Stage 3, planned)** and **`crates/dds-ffi` + bindings (Stage 4, planned):** Unsafe code is confined solely to `dds-ffi` using generation-checked opaque handles and non-Kani panic barriers.
+
+Replacing `FnOnce(&mut [u8])` sink closures with concrete `SliceReader`/`SliceWriter` cursors enabled direct Verus specifications (`old(self)`/`final(self)`) and eliminated `#[verifier::external_body]` serialization adapters.
 
 # Multi-Layer Verification Methodology {#sec-verify}
 
-*(Populated progressively across Stages 1–6 with Verus, Kani + CaDiCaL solver benchmarks, ESBMC, Charon/Aeneas + Lean 4, Miri, `llvm-cov` >99%, `libFuzzer`, and mutation testing telemetry.)*
+Stage 1 (`crates/dds-primitives`) achieved complete cross-tool assurance after two adversarial reviews:
+
+| Verification Layer | Scope & Configuration | Stage 1 Result |
+|---|---|---|
+| **Verus** (`0.2026.12.20`) | Direct library verification (`--edition 2024`), `0 admit`, `0 assume` | **507 verified, 0 errors** (`8.86 s`) |
+| **AWS Kani** (`0.69.0` / CBMC `6.11.0`) | `--solver cadical`, unwinding assertions enabled | **14 / 14 harnesses passed** (`51.68 s` verif, `63.68 s` wall) |
+| **ESBMC** (`8.9.0`, C frontend) | `z3`, `bitwuzla`, `boolector` on C reference bit-vector models | **4 / 4 checks passed** (`18.15 s` total) |
+| **Lean 4** (`4.37.1`, `Init`-only) | 5 modules (`CdrAlign`, `SeqNumBitmap`, `RtpsPorts`, `QosRxo`, `TsnFrer`) | **19 theorems, 0 `sorry`, 0 forbidden axioms** (`0.21 s`) |
+| **Charon + Aeneas** | Direct whole-crate extraction of `crates/dds-primitives` | **9.12 MiB `.llbc`** (`1.83 s`); **622 / 622** transparent defs (1 loop fixed-point stop on backtracking `glob_matches`, `TOOL-005`) |
+| **Miri** (`rustc 1.103.0-nightly`) | Both Stacked Borrows and Tree Borrows with strict provenance | **42 / 42 test runs passed** (21+21, `9.07 s`) |
+| **Sysroot `llvm-cov`** | 9 production modules in `crates/dds-primitives` | **99.50% lines** (`2587 / 2600`), **100.0% functions** (`204 / 204`) |
+
+Across the 4-solver Kani comparison (`60 s` timeout per run), `cadical` verified all 4 benchmark harnesses cleanly (`1.76 s`, `2.91 s`, `0.64 s`, `2.88 s`), outperforming `kissat` (`5.01 s`, `3.08 s`, `1.01 s`, `5.14 s`) on the bitmap and QoS benchmarks, while `--solver z3` triggered a CBMC SMT2 false positive on 64-bit FRER shifts (`TOOL-007`) that `cadical`, `kissat`, `minisat`, and Verus all proved safe.
 
 # Performance and Memory Footprint {#sec-perf}
 
@@ -30,7 +48,7 @@ Building safety-critical distributed middleware requires reconciling six competi
 
 # Standards Compliance & Specification Findings {#sec-compliance}
 
-Inspection of the normative OMG machine-readable artifacts during Stage 0 already revealed concrete specification anomalies (`SPEC-001`--`SPEC-003` in `BUGS.md`), including `ResourceInmutableState` in `monitoring_resource.idl`, duplicate `<hostname>Host3</hostname>` entries in OMG's DDS-TSN deployment example XML, and non-contiguous `StatusKind` bit masks (`1<<3`, `1<<4` omitted) shared across `dds_dcps.idl` and `monitoring_dds_status.idl`.
+Inspection of the normative OMG machine-readable artifacts and Stage 1 adversarial audits identified seven specification anomalies (`SPEC-001`--`SPEC-007` in `BUGS.md`), including `ResourceInmutableState` in `monitoring_resource.idl`, duplicate `<hostname>Host3</hostname>` entries in OMG's DDS-TSN deployment example XML, non-contiguous `StatusKind` bit masks (`1<<3`, `1<<4` omitted) across `dds_dcps.idl` and `monitoring_dds_status.idl`, `LENGTH_UNLIMITED = -1` mixed with unsigned capacities in RTPS (`SPEC-005`), IEEE 802.1Q VLAN `VID = 4095` wildcards vs valid trunk IDs `0..=4094` (`SPEC-006`), and POSIX `fnmatch` partition symmetry (`SPEC-007`).
 
 # Multi-Language Bindings & Usability {#sec-bindings}
 
@@ -38,7 +56,7 @@ Inspection of the normative OMG machine-readable artifacts during Stage 0 alread
 
 # Lessons Learned & Adversarial Review Findings {#sec-lessons}
 
-*(Populated across Stages 1–6 from `LEDGER.md` and multi-model adversarial review logs.)*
+Dual-model Stage 1 adversarial reviews (`Gemini 4 Neon (High)` on OMG specifications and `Gemini Helium (High)` on formal proofs) caught six concrete implementation bugs (`BUG-001`--`BUG-006` in `BUGS.md`), including LSB-vs-MSB bit ordering in `SequenceNumberSet`, missing `0..=4094` VID validation, non-finite CDR float acceptance, and partial-advance mutators on CDR write overflow. In addition, `TOOL-006` showed that calling `Option`/`?` and `str::from_utf8` inside nested glob loops caused an exponential CBMC symbolic-execution blowup (`>180 s` timeout); replacing `Option` returns in internal decoders with primitive sentinels (`(0, 0)`) and matching harnesses on integer selectors eliminated `memcmp` unwind failures and reduced Stage 1 Kani wall time to `63.68 s` total across 14 harnesses.
 
 ## References {.unnumbered}
 

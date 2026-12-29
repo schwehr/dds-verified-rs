@@ -1,0 +1,138 @@
+{
+  "kani_version": "Kani Rust Verifier 0.69.0 (cargo plugin)\nCBMC 6.11.0",
+  "solver": "cadical",
+  "unwinding_assertions": true,
+  "total_harnesses": 14,
+  "passed": 14,
+  "failed": 0,
+  "total_verification_time_s": 51.68,
+  "total_wall_time_s": 63.681,
+  "results": [
+    {
+      "crate": "dds-primitives",
+      "harness": "kani_return_code_bijection",
+      "file": "crates/dds-primitives/src/kani_proofs.rs",
+      "line": 26,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 0.09783771,
+      "wall_time_s": 0.517
+    },
+    {
+      "crate": "dds-primitives",
+      "harness": "kani_status_mask_normalized",
+      "file": "crates/dds-primitives/src/kani_proofs.rs",
+      "line": 37,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 0.052004278,
+      "wall_time_s": 0.411
+    },
+    {
+      "crate": "dds-primitives",
+      "harness": "kani_duration_checked_add_safe",
+      "file": "crates/dds-primitives/src/kani_proofs.rs",
+      "line": 47,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 0.41943225,
+      "wall_time_s": 0.815
+    },
+    {
+      "crate": "dds-primitives",
+      "harness": "kani_time_rtps_fraction_bounds",
+      "file": "crates/dds-primitives/src/kani_proofs.rs",
+      "line": 84,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 0.44285196,
+      "wall_time_s": 2.197
+    },
+    {
+      "crate": "dds-primitives",
+      "harness": "kani_seq_num_and_bitmap_exact",
+      "file": "crates/dds-primitives/src/kani_proofs.rs",
+      "line": 102,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 1.9318364,
+      "wall_time_s": 2.422
+    },
+    {
+      "crate": "dds-primitives",
+      "harness": "kani_frag_set_bounds",
+      "file": "crates/dds-primitives/src/kani_proofs.rs",
+      "line": 138,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 0.71599936,
+      "wall_time_s": 1.101
+    },
+    {
+      "crate": "dds-primitives",
+      "harness": "kani_cdr_roundtrip_arbitrary_values",
+      "file": "crates/dds-primitives/src/kani_proofs.rs",
+      "line": 157,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 3.24022,
+      "wall_time_s": 5.355
+    },
+    {
+      "crate": "dds-primitives",
+      "harness": "kani_align_up_power_of_two",
+      "file": "crates/dds-primitives/src/kani_proofs.rs",
+      "line": 188,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 0.23836823,
+      "wall_time_s": 0.632
+    },
+    {
+      "crate": "dds-primitives",
+      "harness": "kani_rtps_header_arbitrary_bytes_no_panic",
+      "file": "crates/dds-primitives/src/kani_proofs.rs",
+      "line": 209,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 2.4148705,
+      "wall_time_s": 4.352
+    },
+    {
+      "crate": "dds-primitives",
+      "harness": "kani_udp_ports_no_overflow",
+      "file": "crates/dds-primitives/src/kani_proofs.rs",
+      "line": 229,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 0.24241441,
+      "wall_time_s": 0.659
+    },
+    {
+      "crate": "dds-primitives",
+      "harness": "kani_qos_rxo_all_8_policies_and_reflexive",
+      "file": "crates/dds-primitives/src/kani_proofs.rs",
+      "line": 249,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 0.68784183,
+      "wall_time_s": 1.267
+    },
+    {
+      "crate": "dds-primitives",
+      "harness": "kani_partition_matches_wildcards",
+      "file": "crates/dds-primitives/src/kani_proofs.rs",
+      "line": 402,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 30.554989,
+      "wall_time_s": 31.016
+    },
+    {
+      "crate": "dds-primitives",
+      "harness": "kani_partition_bracket_class",
+      "file": "crates/dds-primitives/src/kani_proofs.rs",
+      "line": 422,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 7.846568,
+      "wall_time_s": 8.284
+    },
+    {
+      "crate": "dds-primitives",
+      "harness": "kani_tsn_vlan_ethernet_frer_and_priority",
+      "file": "crates/dds-primitives/src/kani_proofs.rs",
+      "line": 445,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 2.7951827,
+      "wall_time_s": 4.653
+    }
+  ]
+}
