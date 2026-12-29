@@ -451,6 +451,11 @@ impl DataReader {
         )
     }
 
+    #[must_use]
+    pub fn peek_next_raw(&self) -> Option<&crate::history::HistorySample> {
+        self.cache.peek_next_any()
+    }
+
     pub fn read_raw(&mut self, max_samples: usize) -> Vec<HistorySample> {
         self.cache.read(
             SampleStateMask::ANY,

@@ -5,6 +5,7 @@ members = [
     "crates/dds-core",
     "crates/dds-rpc",
     "crates/dds-monitoring",
+    "crates/dds-ffi",
 ]
 
 [workspace.package]
@@ -20,4 +21,4 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)', 'cfg(k
 opt-level = 3
 lto = "thin"
 codegen-units = 1
-panic = "abort"
+panic = "unwind"

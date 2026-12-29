@@ -759,6 +759,14 @@ impl HistoryCache {
         out
     }
 
+    /// Peeks the oldest sample matching `ANY` masks without mutating sample/view states.
+    #[must_use]
+    pub fn peek_next_any(&self) -> Option<&HistorySample> {
+        self.instances
+            .values()
+            .find_map(|entry| entry.samples.front())
+    }
+
     /// Peeks all samples matching the given masks without mutating sample/view states.
     #[must_use]
     pub fn peek_matching_samples(

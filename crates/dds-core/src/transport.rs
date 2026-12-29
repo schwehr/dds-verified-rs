@@ -43,7 +43,7 @@ pub struct FaultConfig {
 }
 
 /// Abstract datagram transport used by RTPS participants.
-pub trait Transport {
+pub trait Transport: Send {
     fn local_locator(&self) -> Locator;
     fn send_to(&mut self, dst: Locator, payload: &[u8]) -> DdsResult<()>;
     fn recv(&mut self) -> DdsResult<Option<(Locator, Vec<u8>)>>;

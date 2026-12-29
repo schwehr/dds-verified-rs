@@ -2,11 +2,11 @@
   "kani_version": "Kani Rust Verifier 0.69.0 (cargo plugin)\nCBMC 6.11.0",
   "solver": "cadical",
   "unwinding_assertions": true,
-  "total_harnesses": 24,
-  "passed": 24,
+  "total_harnesses": 28,
+  "passed": 28,
   "failed": 0,
-  "total_verification_time_s": 178.101,
-  "total_wall_time_s": 264.547,
+  "total_verification_time_s": 230.895,
+  "total_wall_time_s": 394.627,
   "results": [
     {
       "crate": "dds-core",
@@ -14,8 +14,8 @@
       "file": "crates/dds-core/src/kani_proofs.rs",
       "line": 36,
       "status": "SUCCESSFUL",
-      "verification_time_s": 1.0743749,
-      "wall_time_s": 2.452
+      "verification_time_s": 1.1617972,
+      "wall_time_s": 6.111
     },
     {
       "crate": "dds-core",
@@ -23,8 +23,8 @@
       "file": "crates/dds-core/src/kani_proofs.rs",
       "line": 93,
       "status": "SUCCESSFUL",
-      "verification_time_s": 4.6852975,
-      "wall_time_s": 11.008
+      "verification_time_s": 5.177628,
+      "wall_time_s": 16.094
     },
     {
       "crate": "dds-core",
@@ -32,8 +32,8 @@
       "file": "crates/dds-core/src/kani_proofs.rs",
       "line": 130,
       "status": "SUCCESSFUL",
-      "verification_time_s": 8.242695,
-      "wall_time_s": 14.683
+      "verification_time_s": 9.188161,
+      "wall_time_s": 21.109
     },
     {
       "crate": "dds-core",
@@ -41,8 +41,8 @@
       "file": "crates/dds-core/src/kani_proofs.rs",
       "line": 223,
       "status": "SUCCESSFUL",
-      "verification_time_s": 16.84103,
-      "wall_time_s": 18.767
+      "verification_time_s": 19.122286,
+      "wall_time_s": 23.773
     },
     {
       "crate": "dds-core",
@@ -50,8 +50,8 @@
       "file": "crates/dds-core/src/kani_proofs.rs",
       "line": 266,
       "status": "SUCCESSFUL",
-      "verification_time_s": 17.40254,
-      "wall_time_s": 22.741
+      "verification_time_s": 17.642391,
+      "wall_time_s": 28.941
     },
     {
       "crate": "dds-core",
@@ -59,8 +59,8 @@
       "file": "crates/dds-core/src/kani_proofs.rs",
       "line": 291,
       "status": "SUCCESSFUL",
-      "verification_time_s": 0.22547284,
-      "wall_time_s": 1.042
+      "verification_time_s": 0.24914864,
+      "wall_time_s": 3.57
     },
     {
       "crate": "dds-monitoring",
@@ -68,8 +68,8 @@
       "file": "crates/dds-monitoring/src/kani_proofs.rs",
       "line": 23,
       "status": "SUCCESSFUL",
-      "verification_time_s": 3.3893816,
-      "wall_time_s": 10.874
+      "verification_time_s": 3.580729,
+      "wall_time_s": 12.527
     },
     {
       "crate": "dds-monitoring",
@@ -77,8 +77,8 @@
       "file": "crates/dds-monitoring/src/kani_proofs.rs",
       "line": 74,
       "status": "SUCCESSFUL",
-      "verification_time_s": 9.356221,
-      "wall_time_s": 15.422
+      "verification_time_s": 10.357664,
+      "wall_time_s": 19.202
     },
     {
       "crate": "dds-rpc",
@@ -86,8 +86,8 @@
       "file": "crates/dds-rpc/src/kani_proofs.rs",
       "line": 23,
       "status": "SUCCESSFUL",
-      "verification_time_s": 7.588461,
-      "wall_time_s": 13.231
+      "verification_time_s": 8.690082,
+      "wall_time_s": 17.178
     },
     {
       "crate": "dds-rpc",
@@ -95,8 +95,8 @@
       "file": "crates/dds-rpc/src/kani_proofs.rs",
       "line": 62,
       "status": "SUCCESSFUL",
-      "verification_time_s": 3.7605176,
-      "wall_time_s": 16.8
+      "verification_time_s": 3.704262,
+      "wall_time_s": 22.673
     },
     {
       "crate": "dds-primitives",
@@ -104,8 +104,8 @@
       "file": "crates/dds-primitives/src/kani_proofs.rs",
       "line": 26,
       "status": "SUCCESSFUL",
-      "verification_time_s": 0.22938131,
-      "wall_time_s": 1.047
+      "verification_time_s": 0.31936517,
+      "wall_time_s": 1.325
     },
     {
       "crate": "dds-primitives",
@@ -113,8 +113,8 @@
       "file": "crates/dds-primitives/src/kani_proofs.rs",
       "line": 37,
       "status": "SUCCESSFUL",
-      "verification_time_s": 0.09701673,
-      "wall_time_s": 0.825
+      "verification_time_s": 0.10212196,
+      "wall_time_s": 0.929
     },
     {
       "crate": "dds-primitives",
@@ -122,8 +122,8 @@
       "file": "crates/dds-primitives/src/kani_proofs.rs",
       "line": 47,
       "status": "SUCCESSFUL",
-      "verification_time_s": 1.2147509,
-      "wall_time_s": 2.057
+      "verification_time_s": 0.87347144,
+      "wall_time_s": 1.85
     },
     {
       "crate": "dds-primitives",
@@ -131,8 +131,8 @@
       "file": "crates/dds-primitives/src/kani_proofs.rs",
       "line": 84,
       "status": "SUCCESSFUL",
-      "verification_time_s": 0.9136727,
-      "wall_time_s": 5.275
+      "verification_time_s": 0.8697369,
+      "wall_time_s": 6.966
     },
     {
       "crate": "dds-primitives",
@@ -140,8 +140,8 @@
       "file": "crates/dds-primitives/src/kani_proofs.rs",
       "line": 102,
       "status": "SUCCESSFUL",
-      "verification_time_s": 4.2662725,
-      "wall_time_s": 5.437
+      "verification_time_s": 4.7898703,
+      "wall_time_s": 6.081
     },
     {
       "crate": "dds-primitives",
@@ -149,8 +149,8 @@
       "file": "crates/dds-primitives/src/kani_proofs.rs",
       "line": 138,
       "status": "SUCCESSFUL",
-      "verification_time_s": 1.6361915,
-      "wall_time_s": 2.54
+      "verification_time_s": 1.4497352,
+      "wall_time_s": 2.497
     },
     {
       "crate": "dds-primitives",
@@ -158,8 +158,8 @@
       "file": "crates/dds-primitives/src/kani_proofs.rs",
       "line": 157,
       "status": "SUCCESSFUL",
-      "verification_time_s": 6.1468983,
-      "wall_time_s": 11.957
+      "verification_time_s": 7.7797327,
+      "wall_time_s": 13.703
     },
     {
       "crate": "dds-primitives",
@@ -167,8 +167,8 @@
       "file": "crates/dds-primitives/src/kani_proofs.rs",
       "line": 188,
       "status": "SUCCESSFUL",
-      "verification_time_s": 0.8147549,
-      "wall_time_s": 1.614
+      "verification_time_s": 0.6836147,
+      "wall_time_s": 1.543
     },
     {
       "crate": "dds-primitives",
@@ -176,8 +176,8 @@
       "file": "crates/dds-primitives/src/kani_proofs.rs",
       "line": 209,
       "status": "SUCCESSFUL",
-      "verification_time_s": 5.083997,
-      "wall_time_s": 10.68
+      "verification_time_s": 5.51478,
+      "wall_time_s": 11.932
     },
     {
       "crate": "dds-primitives",
@@ -185,8 +185,8 @@
       "file": "crates/dds-primitives/src/kani_proofs.rs",
       "line": 229,
       "status": "SUCCESSFUL",
-      "verification_time_s": 0.41765338,
-      "wall_time_s": 1.406
+      "verification_time_s": 0.7446956,
+      "wall_time_s": 1.751
     },
     {
       "crate": "dds-primitives",
@@ -194,8 +194,8 @@
       "file": "crates/dds-primitives/src/kani_proofs.rs",
       "line": 249,
       "status": "SUCCESSFUL",
-      "verification_time_s": 1.3655423,
-      "wall_time_s": 2.847
+      "verification_time_s": 1.4689614,
+      "wall_time_s": 2.914
     },
     {
       "crate": "dds-primitives",
@@ -203,8 +203,8 @@
       "file": "crates/dds-primitives/src/kani_proofs.rs",
       "line": 402,
       "status": "SUCCESSFUL",
-      "verification_time_s": 59.050365,
-      "wall_time_s": 60.183
+      "verification_time_s": 56.57582,
+      "wall_time_s": 57.814
     },
     {
       "crate": "dds-primitives",
@@ -212,8 +212,8 @@
       "file": "crates/dds-primitives/src/kani_proofs.rs",
       "line": 422,
       "status": "SUCCESSFUL",
-      "verification_time_s": 18.351542,
-      "wall_time_s": 19.514
+      "verification_time_s": 15.517002,
+      "wall_time_s": 16.654
     },
     {
       "crate": "dds-primitives",
@@ -221,8 +221,44 @@
       "file": "crates/dds-primitives/src/kani_proofs.rs",
       "line": 445,
       "status": "SUCCESSFUL",
-      "verification_time_s": 5.946687,
-      "wall_time_s": 12.145
+      "verification_time_s": 7.4153824,
+      "wall_time_s": 13.937
+    },
+    {
+      "crate": "dds-ffi",
+      "harness": "kani_ffi_bounded_copy_and_null_guards",
+      "file": "crates/dds-ffi/src/ffi_kani.rs",
+      "line": 28,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 15.004647,
+      "wall_time_s": 23.645
+    },
+    {
+      "crate": "dds-ffi",
+      "harness": "kani_ffi_c_str_and_version_string_safe",
+      "file": "crates/dds-ffi/src/ffi_kani.rs",
+      "line": 103,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 19.68609,
+      "wall_time_s": 28.443
+    },
+    {
+      "crate": "dds-ffi",
+      "harness": "kani_ffi_handle_bitpack_bijection",
+      "file": "crates/dds-ffi/src/ffi_kani.rs",
+      "line": 149,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 6.0509906,
+      "wall_time_s": 16.8
+    },
+    {
+      "crate": "dds-ffi",
+      "harness": "kani_ffi_payload_framing_roundtrip",
+      "file": "crates/dds-ffi/src/ffi_kani.rs",
+      "line": 190,
+      "status": "SUCCESSFUL",
+      "verification_time_s": 7.174642,
+      "wall_time_s": 14.665
     }
   ]
 }

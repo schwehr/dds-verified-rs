@@ -1,23 +1,23 @@
 {
   "miri_version": "miri 0.1.0 (7e1da703d5 2026-12-22)",
   "nightly_rustc": "rustc 1.103.0-nightly (7e1da703d 2026-12-22)",
-  "total_passed": 102,
+  "total_passed": 106,
   "total_failed": 0,
-  "total_wall_s": 712.636,
+  "total_wall_s": 578.721,
   "runs": [
     {
       "model": "stacked_borrows",
       "flags": "-Zmiri-disable-isolation -Zmiri-strict-provenance",
-      "passed": 51,
+      "passed": 53,
       "failed": 0,
-      "wall_s": 282.574
+      "wall_s": 207.746
     },
     {
       "model": "tree_borrows",
       "flags": "-Zmiri-disable-isolation -Zmiri-strict-provenance -Zmiri-tree-borrows",
-      "passed": 51,
+      "passed": 53,
       "failed": 0,
-      "wall_s": 430.062
+      "wall_s": 370.975
     }
   ]
 }

@@ -11,113 +11,113 @@
       "harness": "kani_seq_num_and_bitmap_exact",
       "solver": "cadical",
       "status": "SUCCESSFUL",
-      "verification_time_s": 4.444026,
-      "wall_time_s": 5.798
+      "verification_time_s": 3.8733718,
+      "wall_time_s": 5.117
     },
     {
       "harness": "kani_seq_num_and_bitmap_exact",
       "solver": "kissat",
       "status": "SUCCESSFUL",
-      "verification_time_s": 9.560111,
-      "wall_time_s": 10.815
+      "verification_time_s": 9.891345,
+      "wall_time_s": 11.132
     },
     {
       "harness": "kani_seq_num_and_bitmap_exact",
       "solver": "minisat",
       "status": "SUCCESSFUL",
-      "verification_time_s": 6.062268,
-      "wall_time_s": 7.348
+      "verification_time_s": 6.7376113,
+      "wall_time_s": 8.085
     },
     {
       "harness": "kani_seq_num_and_bitmap_exact",
       "solver": "z3",
       "status": "SUCCESSFUL",
-      "verification_time_s": 9.187778,
-      "wall_time_s": 10.391
+      "verification_time_s": 7.7373466,
+      "wall_time_s": 9.047
     },
     {
       "harness": "kani_cdr_roundtrip_arbitrary_values",
       "solver": "cadical",
       "status": "SUCCESSFUL",
-      "verification_time_s": 8.437489,
-      "wall_time_s": 14.095
+      "verification_time_s": 6.4736714,
+      "wall_time_s": 13.093
     },
     {
       "harness": "kani_cdr_roundtrip_arbitrary_values",
       "solver": "kissat",
       "status": "SUCCESSFUL",
-      "verification_time_s": 8.096578,
-      "wall_time_s": 14.905
+      "verification_time_s": 7.9174876,
+      "wall_time_s": 15.218
     },
     {
       "harness": "kani_cdr_roundtrip_arbitrary_values",
       "solver": "minisat",
       "status": "SUCCESSFUL",
-      "verification_time_s": 7.6785493,
-      "wall_time_s": 14.78
+      "verification_time_s": 6.295922,
+      "wall_time_s": 12.668
     },
     {
       "harness": "kani_cdr_roundtrip_arbitrary_values",
       "solver": "z3",
       "status": "SUCCESSFUL",
-      "verification_time_s": 10.036313,
-      "wall_time_s": 16.898
+      "verification_time_s": 9.698049,
+      "wall_time_s": 16.403
     },
     {
       "harness": "kani_qos_rxo_all_8_policies_and_reflexive",
       "solver": "cadical",
       "status": "SUCCESSFUL",
-      "verification_time_s": 1.7431118,
-      "wall_time_s": 3.157
+      "verification_time_s": 2.4347382,
+      "wall_time_s": 3.986
     },
     {
       "harness": "kani_qos_rxo_all_8_policies_and_reflexive",
       "solver": "kissat",
       "status": "SUCCESSFUL",
-      "verification_time_s": 2.7250018,
-      "wall_time_s": 4.118
+      "verification_time_s": 2.7219536,
+      "wall_time_s": 4.236
     },
     {
       "harness": "kani_qos_rxo_all_8_policies_and_reflexive",
       "solver": "minisat",
       "status": "SUCCESSFUL",
-      "verification_time_s": 1.5819756,
-      "wall_time_s": 3.073
+      "verification_time_s": 1.4727726,
+      "wall_time_s": 2.953
     },
     {
       "harness": "kani_qos_rxo_all_8_policies_and_reflexive",
       "solver": "z3",
       "status": "SUCCESSFUL",
-      "verification_time_s": 2.7655597,
-      "wall_time_s": 4.284
+      "verification_time_s": 2.6778157,
+      "wall_time_s": 4.233
     },
     {
       "harness": "kani_tsn_vlan_ethernet_frer_and_priority",
       "solver": "cadical",
       "status": "SUCCESSFUL",
-      "verification_time_s": 9.015274,
-      "wall_time_s": 15.727
+      "verification_time_s": 7.1414647,
+      "wall_time_s": 14.769
     },
     {
       "harness": "kani_tsn_vlan_ethernet_frer_and_priority",
       "solver": "kissat",
       "status": "SUCCESSFUL",
-      "verification_time_s": 13.197328,
-      "wall_time_s": 19.836
+      "verification_time_s": 12.411881,
+      "wall_time_s": 18.423
     },
     {
       "harness": "kani_tsn_vlan_ethernet_frer_and_priority",
       "solver": "minisat",
       "status": "SUCCESSFUL",
-      "verification_time_s": 8.893202,
-      "wall_time_s": 15.881
+      "verification_time_s": 6.3303475,
+      "wall_time_s": 13.052
     },
     {
       "harness": "kani_tsn_vlan_ethernet_frer_and_priority",
       "solver": "z3",
       "status": "FAILED",
-      "verification_time_s": 21.100313,
-      "wall_time_s": 28.279
+      "verification_time_s": 17.96597,
+      "wall_time_s": 24.638
     }
   ]
 }

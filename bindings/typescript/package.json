@@ -1,0 +1,13 @@
+{
+  "name": "dds-verified",
+  "version": "0.1.0",
+  "description": "TypeScript and Node.js N-API bindings for dds-verified-rs",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build:native": "node-gyp rebuild",
+    "build:ts": "tsc -p tsconfig.json",
+    "test": "node --test dist/test/dds_verified.test.js"
+  }
+}

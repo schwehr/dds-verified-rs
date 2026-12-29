@@ -1,26 +1,26 @@
 {
   "llvm_cov_version": "LLVM (http://llvm.org/):\n  LLVM version 23.1.5-rust-1.100.1-stable\n  Optimized build.",
   "production_summary": {
-    "files": 22,
-    "lines_count": 12736,
-    "lines_covered": 12610,
+    "files": 24,
+    "lines_count": 13850,
+    "lines_covered": 13713,
     "lines_pct": 99.01,
-    "regions_count": 14748,
-    "regions_covered": 14029,
-    "regions_pct": 95.12,
-    "functions_count": 668,
-    "functions_covered": 667,
-    "functions_pct": 99.85
+    "regions_count": 16274,
+    "regions_covered": 15471,
+    "regions_pct": 95.07,
+    "functions_count": 762,
+    "functions_covered": 761,
+    "functions_pct": 99.87
   },
   "files": [
     {
       "file": "crates/dds-core/src/dcps.rs",
-      "lines_count": 1305,
-      "lines_covered": 1282,
+      "lines_count": 1308,
+      "lines_covered": 1285,
       "lines_pct": 98.24,
-      "functions_count": 66,
-      "functions_covered": 65,
-      "functions_pct": 98.48
+      "functions_count": 67,
+      "functions_covered": 66,
+      "functions_pct": 98.51
     },
     {
       "file": "crates/dds-core/src/discovery.rs",
@@ -42,11 +42,11 @@
     },
     {
       "file": "crates/dds-core/src/history.rs",
-      "lines_count": 1056,
-      "lines_covered": 1047,
+      "lines_count": 1061,
+      "lines_covered": 1052,
       "lines_pct": 99.15,
-      "functions_count": 42,
-      "functions_covered": 42,
+      "functions_count": 44,
+      "functions_covered": 44,
       "functions_pct": 100
     },
     {
@@ -74,6 +74,24 @@
       "lines_pct": 99.02,
       "functions_count": 40,
       "functions_covered": 40,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-ffi/src/handles.rs",
+      "lines_count": 150,
+      "lines_covered": 150,
+      "lines_pct": 100,
+      "functions_count": 17,
+      "functions_covered": 17,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-ffi/src/lib.rs",
+      "lines_count": 956,
+      "lines_covered": 945,
+      "lines_pct": 98.85,
+      "functions_count": 74,
+      "functions_covered": 74,
       "functions_pct": 100
     },
     {
