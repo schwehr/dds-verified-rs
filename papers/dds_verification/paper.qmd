@@ -22,25 +22,26 @@ Building safety-critical distributed middleware requires reconciling six competi
 
 1. **`crates/dds-primitives` (Stage 1):** Strictly `#![cfg_attr(not(any(test, kani)), no_std)]`, zero `alloc`, zero external Cargo dependencies, and `#![forbid(unsafe_code)]`. Contains CDR/RTPS slice cursors (`SliceReader`, `SliceWriter`), OMG `ReturnCode` and `StatusMask` bitfields, bounded `Duration`/`Time`, `SequenceNumberSet`/`FragmentNumberSet` RTPS MSB bitmaps, all 8 Request-vs-Offered (`check_rxo_compatibility`) QoS policies plus UTF-8/POSIX partition glob matching (`partition_matches`), and DDS-TSN/IEEE 802.1Q/802.1CB FRER primitives.
 2. **`crates/dds-core` (Stage 2, completed):** Safe (`#![forbid(unsafe_code)]`) DDS 1.4 DCPS entities (`DomainParticipant`, `DataWriter`, `DataReader`, `WaitSet`, Conditions), bounded `HistoryCache`, Annex B SQL filter & `QueryExpression` engine, full RTPS 2.5 `Stateless`/`Stateful` protocol state machines, SPDP/SEDP discovery, deterministic `InProcessTransport` + UDP transport, and DDS-TSN 1.0 XML/TAS/CBS runtime.
-3. **`crates/dds-rpc` & `crates/dds-monitoring` (Stage 3, next)** and **`crates/dds-ffi` + bindings (Stage 4, planned):** Unsafe code is confined solely to `dds-ffi` using generation-checked opaque handles and non-Kani panic barriers.
+3. **`crates/dds-rpc` & `crates/dds-monitoring` (Stage 3, completed):** Pure-Rust, `#![forbid(unsafe_code)]` implementations of OMG DDS-RPC 1.0 (`SampleIdentity`, `RequestHeader`/`ReplyHeader`, `const fn rpc_hash` MD5 per §7.5.1.1.2, `KeepAll` correlated `RpcRequester`/`RpcReplier`, `RobotControl` service) and OMG DDS-Monitoring 1.0 Beta2 (`Resource`, `Logging`/`LoggingMessage`, verified online stat accumulators, `DDSMonitoringEvent` snapshots, atomic `Administration` RPC).
+4. **`crates/dds-ffi` & client bindings (Stage 4, planned):** Unsafe code is confined solely to `dds-ffi` using generation-checked opaque handles and non-Kani panic barriers.
 
 Replacing `FnOnce(&mut [u8])` sink closures with concrete `SliceReader`/`SliceWriter` cursors enabled direct Verus specifications (`old(self)`/`final(self)`) and eliminated `#[verifier::external_body]` serialization adapters.
 
 # Multi-Layer Verification Methodology {#sec-verify}
 
-Stage 2 (`crates/dds-primitives` + `crates/dds-core`) passes all active formal, dynamic, and coverage gates following dual-model adversarial audits:
+Stage 3 (`crates/dds-primitives` + `crates/dds-core` + `crates/dds-rpc` + `crates/dds-monitoring`) passes all active formal, dynamic, and coverage gates following dual-model adversarial audits:
 
-| Verification Layer | Scope & Configuration | Stage 2 Cumulative Result |
+| Verification Layer | Scope & Configuration | Stage 3 Cumulative Result |
 |---|---|---|
-| **Verus** (`0.2026.12.20`) | `crates/dds-primitives` (`--edition 2024`), `0 admit`, `0 assume` | **507 verified, 0 errors** (`5.13 s`) |
-| **AWS Kani** (`0.69.0` / CBMC `6.11.0`) | `--solver cadical`, unwinding assertions enabled (`14` primitives + `6` core) | **20 / 20 harnesses passed** (`93.69 s` verif, `137.40 s` wall) |
+| **Verus** (`0.2026.12.20`) | `crates/dds-primitives` (`--edition 2024`), `0 admit`, `0 assume` | **507 verified, 0 errors** (`14.23 s`) |
+| **AWS Kani** (`0.69.0` / CBMC `6.11.0`) | `--solver cadical`, unwinding assertions enabled (`14` primitives + `6` core + `2` rpc + `2` monitoring) | **24 / 24 harnesses passed** (`178.10 s` verif, `264.55 s` wall) |
 | **ESBMC** (`8.9.0`, C frontend) | `z3`, `bitwuzla`, `boolector` on C reference bit-vector models | **4 / 4 checks passed** (`18.15 s` total) |
 | **Lean 4** (`4.37.1`, `Init`-only) | 5 modules (`CdrAlign`, `SeqNumBitmap`, `RtpsPorts`, `QosRxo`, `TsnFrer`) | **19 theorems, 0 `sorry`, 0 forbidden axioms** (`0.21 s`) |
 | **Charon + Aeneas** | Direct whole-crate extraction of `crates/dds-primitives` | **9.12 MiB `.llbc`** (`1.83 s`); **622 / 622** transparent defs (`TOOL-005`) |
-| **Miri** (`rustc 1.103.0-nightly`) | Both Stacked Borrows and Tree Borrows (`-Zmiri-strict-provenance`) | **92 / 92 test runs passed** (`46 + 46`, `222.02 s`) |
-| **Sysroot `llvm-cov`** | 16 production modules across `dds-primitives` & `dds-core` | **99.02% lines** (`9257 / 9349`), **99.80% functions** (`507 / 508`) |
+| **Miri** (`rustc 1.103.0-nightly`) | Both Stacked Borrows and Tree Borrows (`-Zmiri-strict-provenance`) | **102 / 102 test runs passed** (`51 + 51`, `712.64 s`) |
+| **Sysroot `llvm-cov`** | 22 production modules across all 4 Stage 3 crates | **99.01% lines** (`12610 / 12736`), **99.85% functions** (`667 / 668`) |
 
-Across the 4-solver Kani comparison (`60 s` timeout per run), `cadical` verified all 4 benchmark harnesses cleanly (`2.70 s`, `3.76 s`, `0.87 s`, `3.00 s`), outperforming `kissat` (`7.61 s`, `3.86 s`, `1.24 s`, `5.76 s`) and `minisat` (`4.68 s`, `3.73 s`, `0.76 s`, `2.99 s`), while `--solver z3` triggered a CBMC SMT2 false positive on 64-bit FRER shifts (`TOOL-007`) that all SAT backends and Verus proved safe. In `dds-core`, scoping Kani proofs to non-allocating algebraic, wire, and scheduling kernels (`TOOL-008`) avoided CBMC `dec2flt`/`BTreeMap`/`RawVec` blowups while Miri and planned Stage 5 `libFuzzer` cover the heap-allocating parsers.
+Across the 4-solver Kani comparison (`60 s` timeout per run), `cadical` verified all 4 benchmark harnesses cleanly (`4.44 s`, `8.44 s`, `1.74 s`, `9.02 s`), vs `kissat` (`9.56 s`, `8.10 s`, `2.73 s`, `13.20 s`) and `minisat` (`6.06 s`, `7.68 s`, `1.58 s`, `8.89 s`), while `--solver z3` triggered a CBMC SMT2 false positive on 64-bit FRER shifts (`TOOL-007`) that all SAT backends and Verus proved safe. In `dds-core`, scoping Kani proofs to non-allocating algebraic, wire, and scheduling kernels (`TOOL-008`) avoided CBMC `dec2flt`/`BTreeMap`/`RawVec` blowups while Miri and planned Stage 5 `libFuzzer` cover the heap-allocating parsers.
 
 # Performance and Memory Footprint {#sec-perf}
 
@@ -48,7 +49,7 @@ Across the 4-solver Kani comparison (`60 s` timeout per run), `cadical` verified
 
 # Standards Compliance & Specification Findings {#sec-compliance}
 
-Inspection of the normative OMG machine-readable artifacts and Stage 1--2 adversarial audits identified nine specification anomalies (`SPEC-001`--`SPEC-009` in `BUGS.md`), including `ResourceInmutableState` in `monitoring_resource.idl`, duplicate `<hostname>Host3</hostname>` entries and `<latest_transmit_offset == periodicity>` (`SPEC-009`) in OMG's DDS-TSN deployment example XML, non-contiguous `StatusKind` bit masks (`1<<3`, `1<<4` omitted) across `dds_dcps.idl` and `monitoring_dds_status.idl`, `GROUPDATA_QOS_POLICY_NAME = "TransportPriority"` in `dds_dcps.idl` (`SPEC-004`), `GAP = @value(8x08)` in RTPS 2.5 (`SPEC-006`), POSIX `fnmatch` partition symmetry (`SPEC-007`), and `TOPICTNAME` in DDS 1.4 Annex B.2 (`SPEC-008`).
+Inspection of the normative OMG machine-readable artifacts and Stage 1--3 adversarial audits identified 13 specification anomalies (`SPEC-001`--`SPEC-013` in `BUGS.md`), including `ResourceInmutableState` in `monitoring_resource.idl`, duplicate `<hostname>Host3</hostname>` entries and `<latest_transmit_offset == periodicity>` (`SPEC-009`) in OMG's DDS-TSN deployment example XML, non-contiguous `StatusKind` bit masks (`1<<3`, `1<<4` omitted) across `dds_dcps.idl` and `monitoring_dds_status.idl`, `GROUPDATA_QOS_POLICY_NAME = "TransportPriority"` in `dds_dcps.idl` (`SPEC-004`), `GAP = @value(8x08)` in RTPS 2.5 (`SPEC-006`), POSIX `fnmatch` partition symmetry (`SPEC-007`), `TOPICTNAME` in DDS 1.4 Annex B.2 (`SPEC-008`), Monitoring `Time_t` `int64 sec` vs DDS 1.4 `int32` (`SPEC-010`), `active_obsevable_element_ids` & decimal `10` vs `// Set to 0x10` (`SPEC-011`), `robot.idl` dummy hashes `1..4`/`0xAFED` vs §7.5.1.1.2 MD5 `HASH` and `robot::TooFast` vs `TooFast` example mismatch (`SPEC-012`), and Monitoring IDL vs prose topic/method discrepancies (`SPEC-013`).
 
 # Multi-Language Bindings & Usability {#sec-bindings}
 
@@ -56,11 +57,12 @@ Inspection of the normative OMG machine-readable artifacts and Stage 1--2 advers
 
 # Lessons Learned & Adversarial Review Findings {#sec-lessons}
 
-Dual-model Stage 1 and Stage 2 adversarial reviews (`Gemini 4 Neon (High)` on OMG specifications/wire protocols and `Gemini Helium (High)` on safety/formal proofs) uncovered 13 concrete defects (`BUG-001`--`BUG-013` in `BUGS.md`):
+Dual-model Stage 1, 2, and 3 adversarial reviews (`Gemini 4 Neon (High)` on OMG specifications/wire protocols and `Gemini Helium (High)` on safety/formal proofs) uncovered 18 concrete defects (`BUG-001`--`BUG-018` in `BUGS.md`):
 
 - **Stage 1 (`BUG-001`--`BUG-006`):** `i16::MIN` negation overflow in FRER recovery, unguarded `align == 0` division, public mutability of `SequenceNumberSet::num_bits`, missing IEEE 802.1CB rogue-packet suppression, signed wraparound in `Duration::checked_add`, and `BestEffort` default for `OfferedEndpointQos`.
 - **Stage 2 (`BUG-007`--`BUG-013`):** Remote `GAP` CPU DoS (`2^63 - 1` loop) and inverted RTPS §8.3.8.4 interval semantics in `StatefulReader::on_gap`, `i64` overflow near `i64::MAX` in `StatefulReader::on_heartbeat`, raw-nanosecond `Duration_t` and reversed LE `InfoReplyIp4` IPv4 encoding plus 0-length `PAD`/`INFO_TS` framing (`rtps.rs`), `i128` multiplication overflow + frozen idle negative credit + nanobit truncation in `CreditBasedShaper::step`, unbounded flat `AND`/`OR` stack recursion on `Drop` + eager `%n` coercion + `i64`-to-`f64` precision loss (`filter.rs`), `view_state` / rank / lifespan / pre-check mutations (`history.rs`), missing SEDP `PID_PARTITION`/RxO PIDs, missing RTPS interpreter state in `DomainParticipant::drive`, and `BestEffort` readers falsely emitting `AckNack`s on `Heartbeat`s.
-- **Verification Engineering (`TOOL-006`, `TOOL-008`):** Calling `Option`/`?` and `str::from_utf8` inside nested glob loops (`TOOL-006`) or invoking `dec2flt`/`BTreeMap`/`RawVec` drop glue (`TOOL-008`) causes exponential CBMC SAT explosion. Using primitive-sentinel `const fn`s in `dds-primitives` and isolating pure non-allocating Kani harnesses (`kani_tsn_cbs_arithmetic_safe` at `8.61 s` with unconstrained `u64` inputs, `kani_tsn_tas_schedule_safe` at `8.64 s`) kept the 20-harness Kani suite fast while Miri (`92/92`) and fuzzing validate heap parsers.
+- **Stage 3 (`BUG-014`--`BUG-018`):** Missing RTPS CDR encapsulation headers and byte-4 alignment origin split across `RequestHeader`/`ReplyHeader` plus spurious trailing struct pads (`PercentStat` 12B vs 11B, `Resource` pad before `owner_resource`, `write_opt_str` bool padding, swapped `LoggingFacilityLevel` wire order, unwrapped `LoggingMessage`), 5x `ADMIN_OP_REQUEST_RESOURCE_SNAPSHOT` under-allocation (`320` vs `1600 B`) and truncated RPC error replies, fail-open `RobotControlServer::new(f32::NAN)` safety bypass and non-atomic `set_logging_verbosity` state mutation, head-of-line batch drops on corrupt wire frames plus `KeepLast(64)` instead of §7.10.2 `KeepAll` (`256`), and `u32::MAX` `PercentStatAccumulator` `as u8` wrap truncation.
+- **Verification Engineering (`TOOL-006`, `TOOL-008`):** Calling `Option`/`?` and `str::from_utf8` inside nested glob loops (`TOOL-006`) or invoking `dec2flt`/`BTreeMap`/`RawVec` drop glue (`TOOL-008`) causes exponential CBMC SAT explosion. Using primitive-sentinel `const fn`s in `dds-primitives` and isolating pure non-allocating Kani harnesses (`kani_tsn_cbs_arithmetic_safe`, `kani_tsn_tas_schedule_safe`, `kani_robot_safety_limit_and_command_bijection`, `kani_monitoring_stat_accumulators_bounds`) kept the 24-harness Kani suite fast while Miri (`102/102`) and fuzzing validate heap parsers.
 
 ## References {.unnumbered}
 

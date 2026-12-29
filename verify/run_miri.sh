@@ -12,7 +12,7 @@ export CARGO_TARGET_DIR="$TMP_DIR/target"
 
 MIRI_VER="$(cargo +nightly miri --version)"
 NIGHTLY_VER="$(rustc +nightly --version)"
-PKG_ARGS="${MIRI_PKG_ARGS:--p dds-primitives -p dds-core}"
+PKG_ARGS="${MIRI_PKG_ARGS:--p dds-primitives -p dds-core -p dds-rpc -p dds-monitoring}"
 
 run_model() {
   local name="$1"

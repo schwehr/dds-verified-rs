@@ -3,6 +3,8 @@ resolver = "2"
 members = [
     "crates/dds-primitives",
     "crates/dds-core",
+    "crates/dds-rpc",
+    "crates/dds-monitoring",
 ]
 
 [workspace.package]
