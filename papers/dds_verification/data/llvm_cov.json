@@ -1,18 +1,81 @@
 {
   "llvm_cov_version": "LLVM (http://llvm.org/):\n  LLVM version 23.1.5-rust-1.100.1-stable\n  Optimized build.",
   "production_summary": {
-    "files": 9,
-    "lines_count": 2600,
-    "lines_covered": 2587,
-    "lines_pct": 99.5,
-    "regions_count": 3348,
-    "regions_covered": 3313,
-    "regions_pct": 98.95,
-    "functions_count": 204,
-    "functions_covered": 204,
-    "functions_pct": 100.0
+    "files": 16,
+    "lines_count": 9349,
+    "lines_covered": 9257,
+    "lines_pct": 99.02,
+    "regions_count": 11007,
+    "regions_covered": 10593,
+    "regions_pct": 96.24,
+    "functions_count": 508,
+    "functions_covered": 507,
+    "functions_pct": 99.8
   },
   "files": [
+    {
+      "file": "crates/dds-core/src/dcps.rs",
+      "lines_count": 1305,
+      "lines_covered": 1282,
+      "lines_pct": 98.24,
+      "functions_count": 66,
+      "functions_covered": 65,
+      "functions_pct": 98.48
+    },
+    {
+      "file": "crates/dds-core/src/discovery.rs",
+      "lines_count": 634,
+      "lines_covered": 631,
+      "lines_pct": 99.53,
+      "functions_count": 20,
+      "functions_covered": 20,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-core/src/filter.rs",
+      "lines_count": 843,
+      "lines_covered": 840,
+      "lines_pct": 99.64,
+      "functions_count": 40,
+      "functions_covered": 40,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-core/src/history.rs",
+      "lines_count": 1056,
+      "lines_covered": 1047,
+      "lines_pct": 99.15,
+      "functions_count": 42,
+      "functions_covered": 42,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-core/src/rtps.rs",
+      "lines_count": 2054,
+      "lines_covered": 2028,
+      "lines_pct": 98.73,
+      "functions_count": 83,
+      "functions_covered": 83,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-core/src/transport.rs",
+      "lines_count": 146,
+      "lines_covered": 138,
+      "lines_pct": 94.52,
+      "functions_count": 13,
+      "functions_covered": 13,
+      "functions_pct": 100
+    },
+    {
+      "file": "crates/dds-core/src/tsn_runtime.rs",
+      "lines_count": 711,
+      "lines_covered": 704,
+      "lines_pct": 99.02,
+      "functions_count": 40,
+      "functions_covered": 40,
+      "functions_pct": 100
+    },
     {
       "file": "crates/dds-primitives/src/cdr.rs",
       "lines_count": 517,

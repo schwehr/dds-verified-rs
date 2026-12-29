@@ -2,7 +2,7 @@
   "verus_version": "Verus\n  Version: 0.2026.12.20.7c69201\n  Profile: release\n  Platform: linux_x86_64\n  Toolchain: 1.100.1-x86_64-unknown-linux-gnu (overridden by environment variable RUSTUP_TOOLCHAIN)",
   "total_verified_vcs": 507,
   "total_errors": 0,
-  "total_wall_time_s": 8.857,
+  "total_wall_time_s": 5.132,
   "admit_calls": 0,
   "assume_calls": 0,
   "crates": [
@@ -10,7 +10,7 @@
       "crate": "dds-primitives",
       "verified_vcs": 507,
       "errors": 0,
-      "wall_time_s": 8.857
+      "wall_time_s": 5.132
     }
   ]
 }

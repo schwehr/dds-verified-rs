@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/dds-primitives",
+    "crates/dds-core",
 ]
 
 [workspace.package]
@@ -9,7 +10,6 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 license = "Apache-2.0"
-repository = "https://github.com/schwehr/dds-verified-rs"
 
 [workspace.lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(verus_keep_ghost)', 'cfg(kani)'] }
