@@ -1,0 +1,46 @@
+---
+title: "Verification-First Design of a Pure-Rust OMG DDS 1.4 Middleware Suite"
+subtitle: "Co-Designing Safety, Deterministic Performance, Minimal Memory, Standards Compliance, Debugability, and Multi-Language Usability"
+author:
+  - name: "Kurt Schwehr & AI Engineering Agents (`dds-verified-rs`)"
+date: "2026-12-29"
+abstract: |
+  *Living Technical Paper — Updated Continuously Across Construction Stages.*
+  We present `dds-verified-rs`, an open-source, zero-external-dependency, pure-Rust implementation of the OMG Data Distribution Service (DDS 1.4) and DDSI-RTPS 2.5 wire protocol, including the DDS-TSN 1.0, DDS-RPC 1.0, and DDS-Monitoring 1.0 Beta2 extensions, with C17 FFI bindings for C++20, Python 3, TypeScript/Node.js, and Kotlin/JVM. Applying the verification-first workspace architecture lessons learned from `lerc-spork`, we isolate `#![no_std]` zero-`alloc` primitives (`dds-primitives`) from stateful protocol/DCPS orchestration (`dds-core`), isolate `unsafe` strictly to a generation-checked C17 ABI (`dds-ffi`), and eliminate closure-based I/O abstractions in favor of slice cursors. We document our multi-layer assurance methodology combining Verus, AWS Kani (CaDiCaL), ESBMC, Charon/Aeneas + Lean 4, Miri (Stacked & Tree Borrows), >99% `llvm-cov` coverage, `libFuzzer`, mutation testing, multi-model adversarial reviews, and micro/macro performance and memory profiling.
+keywords: [DDS 1.4, RTPS 2.5, DDS-TSN, DDS-RPC, DDS-Monitoring, Formal Verification, Rust, Verus, Kani, Lean 4, Aeneas]
+---
+
+# Introduction {#sec-intro}
+
+Building safety-critical distributed middleware requires reconciling six competing engineering goals: **safety**, **low-latency performance**, **minimal memory footprint**, **exact standards compliance**, **operational debugability**, and **ergonomic multi-language usability**. Prior work on retrofitting formal verification onto `lerc-rs` [@schwehr2026lerc] demonstrated that post-hoc verification hits severe structural cliffs—most notably `2.55 GB` Charon `.llbc` explosions on monolithic crates (`TOOL-008`), closure-induced `external_body` walls, and specification drift hidden by stale comments.
+
+`dds-verified-rs` applies those lessons from Commit 1 to a substantially larger and more stateful domain: OMG **DDS 1.4** [@omg_dds_14], **DDSI-RTPS 2.5** [@omg_rtps_25], **DDS-TSN 1.0** [@omg_dds_tsn_10], **DDS-RPC 1.0** [@omg_dds_rpc_10], and **DDS-Monitoring 1.0 Beta2** [@omg_dds_monitoring_10], implemented in pure Rust with zero external Cargo dependencies.
+
+# Verification-First Architecture {#sec-arch}
+
+*(Populated progressively across Stages 1–6.)*
+
+# Multi-Layer Verification Methodology {#sec-verify}
+
+*(Populated progressively across Stages 1–6 with Verus, Kani + CaDiCaL solver benchmarks, ESBMC, Charon/Aeneas + Lean 4, Miri, `llvm-cov` >99%, `libFuzzer`, and mutation testing telemetry.)*
+
+# Performance and Memory Footprint {#sec-perf}
+
+*(Populated in Stage 5 from `crates/dds-bench` release measurements and `GlobalAlloc` byte profiling.)*
+
+# Standards Compliance & Specification Findings {#sec-compliance}
+
+Inspection of the normative OMG machine-readable artifacts during Stage 0 already revealed concrete specification anomalies (`SPEC-001`--`SPEC-003` in `BUGS.md`), including `ResourceInmutableState` in `monitoring_resource.idl`, duplicate `<hostname>Host3</hostname>` entries in OMG's DDS-TSN deployment example XML, and non-contiguous `StatusKind` bit masks (`1<<3`, `1<<4` omitted) shared across `dds_dcps.idl` and `monitoring_dds_status.idl`.
+
+# Multi-Language Bindings & Usability {#sec-bindings}
+
+*(Populated in Stage 4 with C17, C++20, Python 3, TypeScript/Node.js, and Kotlin/JVM ergonomics and test evidence.)*
+
+# Lessons Learned & Adversarial Review Findings {#sec-lessons}
+
+*(Populated across Stages 1–6 from `LEDGER.md` and multi-model adversarial review logs.)*
+
+## References {.unnumbered}
+
+::: {#refs}
+:::
