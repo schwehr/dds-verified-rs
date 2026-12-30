@@ -2,12 +2,12 @@
   "llvm_cov_version": "LLVM (http://llvm.org/):\n  LLVM version 23.1.5-rust-1.100.1-stable\n  Optimized build.",
   "production_summary": {
     "files": 24,
-    "lines_count": 14514,
-    "lines_covered": 14387,
-    "lines_pct": 99.12,
-    "regions_count": 16964,
-    "regions_covered": 16184,
-    "regions_pct": 95.4,
+    "lines_count": 14521,
+    "lines_covered": 14395,
+    "lines_pct": 99.13,
+    "regions_count": 16960,
+    "regions_covered": 16181,
+    "regions_pct": 95.41,
     "functions_count": 770,
     "functions_covered": 770,
     "functions_pct": 100.0
@@ -69,9 +69,9 @@
     },
     {
       "file": "crates/dds-core/src/tsn_runtime.rs",
-      "lines_count": 720,
-      "lines_covered": 713,
-      "lines_pct": 99.03,
+      "lines_count": 727,
+      "lines_covered": 721,
+      "lines_pct": 99.17,
       "functions_count": 40,
       "functions_covered": 40,
       "functions_pct": 100

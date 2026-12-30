@@ -9,7 +9,7 @@ A verification-first, zero-external-dependency, pure-Rust implementation of the 
 - `crates/dds-rpc`: `#![forbid(unsafe_code)]` OMG DDS-RPC 1.0 request/reply correlation (`SampleIdentity`, `RequestHeader`, `ReplyHeader`, `RemoteExceptionCode`).
 - `crates/dds-monitoring`: `#![forbid(unsafe_code)]` OMG DDS-Monitoring 1.0 Beta2 telemetry, statistics, logging, and administration over an isolated monitoring domain.
 - `crates/dds-ffi`: Generation-checked C17 ABI (`include/dds_verified.h`), audited by AWS Kani and Miri.
-- `crates/dds-bench`: Pure-Rust micro and macro performance & exact `GlobalAlloc` memory harnesses.
+- `crates/dds-bench`: Pure-Rust micro and macro performance & cold-heap `/proc/self/status` memory scaling benchmarks.
 - `bindings/`: C++20 (`cpp/`), Python 3 (`python/`), TypeScript/Node.js (`typescript/`), and Kotlin/JVM (`kotlin/`).
 - `verify/`: Verus, AWS Kani (CaDiCaL), ESBMC, Charon/Aeneas + Lean 4, Miri, `llvm-cov`, Clang `libFuzzer`, and mutation testing scripts.
 - `papers/dds_verification/`: Quarto academic paper documenting lessons learned for safety, performance, memory usage, compliance, debugability, and usability.

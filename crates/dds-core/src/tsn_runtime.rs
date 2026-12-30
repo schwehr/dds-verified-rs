@@ -871,18 +871,25 @@ mod tests {
 
     #[cfg(not(miri))]
     #[test]
-    fn parses_omg_scratch_tsn_deployment_if_present() {
-        let path = "/usr/local/google/home/schwehr/.gemini/jetski/brain/64fbe93b-17be-4a4d-ae7f-2a8c7ee27c1a/scratch/omg_specs/tsn/dds-tsn_configuration_example_deployment_design.xml";
-        if let Ok(xml) = std::fs::read_to_string(path) {
-            let cfg = TsnXmlParser::parse(&xml).unwrap();
-            assert_eq!(cfg.nodes.len(), 5);
-            assert!(!cfg.endpoints.is_empty());
-            // SPEC-009: OMG's own deployment XML sets latest_transmit_offset == periodicity (2000000 ns)
-            assert_eq!(
-                cfg.endpoints[0].validate_strict(),
-                Err(ReturnCode::InconsistentPolicy)
-            );
-        }
+    fn validates_tsn_deployment_offset_boundary_spec_009() {
+        let synthetic_spec_009 = r#"<dds>
+          <node_library name="L">
+            <node name="Host_3"><hostname>Host3</hostname></node>
+            <node name="Host_4"><hostname>Host3</hostname></node>
+          </node_library>
+          <deployment_library name="D"><deployment name="X"><configuration><tsn>
+            <tsn_talker name="T1" stream_name="S1" datawriter_ref="App::W1">
+              <traffic_specification><periodicity><sec>0</sec><nanosec>2000000</nanosec></periodicity>
+              <time_aware><latest_transmit_offset>2000000</latest_transmit_offset></time_aware>
+              </traffic_specification></tsn_talker>
+          </tsn></configuration></deployment></deployment_library></dds>"#;
+        let cfg = TsnXmlParser::parse(synthetic_spec_009).unwrap();
+        assert_eq!(cfg.nodes.len(), 2);
+        // SPEC-009: latest_transmit_offset == periodicity (2000000 ns) fails strict IEEE 802.1Qcc check
+        assert_eq!(
+            cfg.endpoints[0].validate_strict(),
+            Err(ReturnCode::InconsistentPolicy)
+        );
     }
 
     #[test]
