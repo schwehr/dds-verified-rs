@@ -14,7 +14,16 @@ echo "=== 2. Zero External Dependencies, #![forbid(unsafe_code)], and #![no_std]
 python3 - <<'PY'
 import pathlib, re, subprocess
 tree = subprocess.check_output(
-    ["cargo", "tree", "--workspace", "--all-features", "--edges", "normal,build,dev"],
+    [
+        "cargo",
+        "tree",
+        "--workspace",
+        "--all-features",
+        "--edges",
+        "normal,build,dev",
+        "--color=never",
+        "--prefix=none",
+    ],
     text=True,
 )
 allowed = {
@@ -26,7 +35,7 @@ allowed = {
     "dds-bench": pathlib.Path("crates/dds-bench").resolve(),
 }
 for raw in tree.splitlines():
-    s = raw.strip().lstrip("├└│─ ")
+    s = raw.strip()
     if not s or s.startswith("(*)"):
         continue
     name = s.split()[0]
