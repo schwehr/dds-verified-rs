@@ -1714,6 +1714,44 @@ mod tests {
             .unwrap();
         mb.drive(rx_ts).unwrap();
         assert_eq!(mb.readers[&_mr].cache.total_samples(), 3);
+        assert!(!mb.readers.get_mut(&_mr).unwrap().read_raw(1).is_empty());
+
+        // InfoDst mismatch filtering + InfoSrc + InfoReplyIp4 header directives inside drive()
+        let foreign_prefix = GuidPrefix([0x55; 12]);
+        let info_msg = RtpsMessage {
+            header: RtpsHeader::new(ma.guid_prefix),
+            submessages: vec![
+                RtpsSubmessage::InfoSrc(crate::rtps::InfoSrcSubmessage {
+                    protocol_version: dds_primitives::ProtocolVersion::V2_5,
+                    vendor_id: dds_primitives::VendorId::DDS_VERIFIED_RS,
+                    guid_prefix: ma.guid_prefix,
+                }),
+                RtpsSubmessage::InfoReplyIp4(crate::rtps::InfoReplyIp4Submessage {
+                    unicast_locator: ma.transport.local_locator(),
+                    multicast_locator: None,
+                }),
+                RtpsSubmessage::InfoDst(crate::rtps::InfoDstSubmessage {
+                    guid_prefix: foreign_prefix,
+                }),
+                RtpsSubmessage::Data(DataSubmessage {
+                    extra_flags: 0,
+                    reader_id: EntityId::UNKNOWN,
+                    writer_id: mw,
+                    writer_sn: SequenceNumber::from_i64(5),
+                    inline_qos: None,
+                    serialized_payload: vec![0x99; 4],
+                    data_flag: true,
+                    key_flag: false,
+                }),
+            ],
+        }
+        .encode(true)
+        .unwrap();
+        ma.transport
+            .send_to(mb.transport.local_locator(), &info_msg)
+            .unwrap();
+        mb.drive(rx_ts).unwrap();
+        assert_eq!(mb.readers[&_mr].cache.total_samples(), 3);
 
         // Queue overflow & event ring eviction
         for i in 0..(MAX_EVENTS + 5) {
@@ -1737,6 +1775,387 @@ mod tests {
             dw_ref.write(vec![1], src_ts),
             Err(ReturnCode::OutOfResources)
         );
+        assert_eq!(
+            dw_ref.write(vec![1], Time::INVALID),
+            Err(ReturnCode::BadParameter)
+        );
+        assert_eq!(
+            qa.create_topic("", "X").err(),
+            Some(ReturnCode::BadParameter)
+        );
+        assert_eq!(
+            qa.create_topic("X", "").err(),
+            Some(ReturnCode::BadParameter)
+        );
+        assert_eq!(
+            DataWriter::new(
+                Guid::UNKNOWN,
+                topic_be(&qa),
+                OfferedEndpointQos {
+                    reliability: dds_primitives::ReliabilityQos {
+                        kind: ReliabilityKind::Reliable,
+                        max_blocking_time: dds_primitives::Duration {
+                            sec: -1,
+                            nanosec: 0
+                        },
+                    },
+                    ..Default::default()
+                },
+                vec![],
+                0,
+                16,
+            )
+            .err(),
+            Some(ReturnCode::BadParameter)
+        );
+        assert_eq!(
+            DataReader::new(
+                Guid::UNKNOWN,
+                topic_be(&qb),
+                RequestedEndpointQos {
+                    deadline: dds_primitives::DeadlineQos {
+                        period: dds_primitives::Duration {
+                            sec: -1,
+                            nanosec: 0
+                        }
+                    },
+                    ..Default::default()
+                },
+                vec![],
+            )
+            .err(),
+            Some(ReturnCode::BadParameter)
+        );
+
+        // Cover peek_next_raw, filter_samples mismatch skip, and query_samples ORDER BY + invalid_data skip
+        let mut cft_dr = DataReader::new(
+            Guid::UNKNOWN,
+            topic_be(&qb),
+            RequestedEndpointQos {
+                history: dds_primitives::HistoryQos {
+                    kind: dds_primitives::HistoryKind::KeepAll,
+                    depth: 0,
+                },
+                ..Default::default()
+            },
+            vec![],
+        )
+        .unwrap();
+        let cft = ContentFilteredTopic::new("F", topic_be(&qb), "v > 10", vec![]).unwrap();
+        cft_dr.content_filter = Some(cft);
+        assert!(cft_dr.peek_next_raw().is_none());
+        let kh = InstanceHandle([0x41; 16]);
+        let wg = Guid::new(qa.guid_prefix, EntityId([1, 2, 3, 2]));
+        cft_dr
+            .cache
+            .insert_sample(
+                kh,
+                vec![20],
+                src_ts,
+                rx_ts,
+                wg,
+                0,
+                SequenceNumber::from_i64(1),
+            )
+            .unwrap();
+        cft_dr
+            .cache
+            .insert_sample(
+                kh,
+                vec![5],
+                src_ts,
+                rx_ts,
+                wg,
+                0,
+                SequenceNumber::from_i64(2),
+            )
+            .unwrap();
+        cft_dr.cache.dispose_instance(kh, wg, rx_ts).unwrap();
+        assert!(cft_dr.peek_next_raw().is_some());
+        let raw_samples = cft_dr.read_raw(8);
+        let filtered = cft_dr
+            .filter_samples(raw_samples, |b| {
+                let mut m = crate::filter::FieldMap::new();
+                let v = b.first().copied().unwrap_or(0) as i64;
+                m.insert("v", crate::filter::SqlValue::Int(v));
+                Ok((v, m))
+            })
+            .unwrap();
+        assert_eq!(filtered.len(), 1);
+        assert_eq!(filtered[0].data, 20);
+        let qe = QueryExpression::parse("v > 0 ORDER BY v").unwrap();
+        let queried = cft_dr
+            .query_samples(8, &qe, &[], |b| {
+                let mut m = crate::filter::FieldMap::new();
+                let v = b.first().copied().unwrap_or(0) as i64;
+                m.insert("v", crate::filter::SqlValue::Int(v));
+                Ok((v, m))
+            })
+            .unwrap();
+        assert_eq!(queried.len(), 2);
+        assert_eq!(queried[0].data, 5);
+        assert_eq!(queried[1].data, 20);
+
+        let qe_all = QueryExpression::parse("ORDER BY v").unwrap();
+        let qc_all = QueryCondition {
+            read: ReadCondition {
+                id: 77,
+                sample_mask: SampleStateMask::ANY,
+                view_mask: ViewStateMask::ANY,
+                instance_mask: InstanceStateMask::ANY,
+            },
+            query: qe_all,
+            params: vec![],
+        };
+        let mut ws_eval = WaitSet::new();
+        ws_eval.attach(WaitSetCondition::Query(qc_all)).unwrap();
+        assert_eq!(ws_eval.evaluate(Some(&cft_dr.cache)), vec![77]);
+        assert!(ws_eval.evaluate(None).is_empty());
+        assert_eq!(
+            DataReader::new(
+                Guid::UNKNOWN,
+                topic_be(&qb),
+                RequestedEndpointQos {
+                    time_based_filter: dds_primitives::TimeBasedFilterQos {
+                        minimum_separation: dds_primitives::Duration::new(5, 0).unwrap(),
+                    },
+                    deadline: dds_primitives::DeadlineQos {
+                        period: dds_primitives::Duration::new(1, 0).unwrap(),
+                    },
+                    ..Default::default()
+                },
+                vec![],
+            )
+            .err(),
+            Some(ReturnCode::InconsistentPolicy)
+        );
+
+        // Cover RequestedIncompatibleQos, OfferedIncompatibleQos, cross-domain discover, empty locators, corrupt drive
+        let mut p_iso = DomainParticipantFactory::create_inprocess_participant(
+            DomainId::new(99).unwrap(),
+            &bus,
+            7999,
+        );
+        qa.discover_participant(&mut p_iso);
+        let mut empty_ep = cft_dr.discovery_data(Locator::INVALID);
+        empty_ep.unicast_locators.clear();
+        qa.match_remote_endpoint(&empty_ep);
+        let w_be = qa
+            .create_datawriter(
+                &Publisher::default(),
+                topic_be(&qa),
+                OfferedEndpointQos {
+                    reliability: dds_primitives::ReliabilityQos::default_reader(),
+                    ..Default::default()
+                },
+                0,
+                8,
+            )
+            .unwrap();
+        let mut r_rel_qos = RequestedEndpointQos::default();
+        r_rel_qos.reliability.kind = ReliabilityKind::Reliable;
+        let _r_rel = qb
+            .create_datareader(&Subscriber::default(), topic_be(&qb), r_rel_qos)
+            .unwrap();
+        qa.events.clear();
+        qb.events.clear();
+        qa.discover_participant(&mut qb);
+        assert!(qa.events.iter().any(|e| matches!(e, ListenerEvent::OfferedIncompatibleQos { writer_guid, .. } if *writer_guid == Guid::new(qa.guid_prefix, w_be))));
+        assert!(
+            qb.events
+                .iter()
+                .any(|e| matches!(e, ListenerEvent::RequestedIncompatibleQos { .. }))
+        );
+        let _ = qa
+            .transport
+            .send_to(qb.transport.local_locator(), &[0xff, 0x00]);
+        assert!(qb.drive(rx_ts).is_ok());
+
+        let qe_true = QueryExpression::parse("v > 0").unwrap();
+        let mut ws_true = WaitSet::new();
+        ws_true
+            .attach(WaitSetCondition::Query(QueryCondition {
+                read: ReadCondition {
+                    id: 78,
+                    sample_mask: SampleStateMask::ANY,
+                    view_mask: ViewStateMask::ANY,
+                    instance_mask: InstanceStateMask::ANY,
+                },
+                query: qe_true,
+                params: vec![],
+            }))
+            .unwrap();
+        assert!(ws_true.evaluate(Some(&cft_dr.cache)).is_empty());
+        assert!(cft_dr.cache.has_matching_sample(
+            SampleStateMask::ANY,
+            ViewStateMask::ANY,
+            InstanceStateMask::ANY,
+        ));
+        assert!(
+            cft_dr
+                .cache
+                .peek_matching_samples(
+                    SampleStateMask::NOT_READ,
+                    ViewStateMask::NOT_NEW,
+                    InstanceStateMask::ALIVE,
+                )
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn inline_qos_gap_and_chunked_repair_batches() {
+        use crate::rtps::{GapSubmessage, HeartbeatSubmessage, ParameterList};
+        use crate::transport::FaultConfig;
+        use dds_primitives::SequenceNumberSet;
+
+        let bus = InProcessBus::new();
+        let dom = DomainId::new(17).unwrap();
+        let mut wp = DomainParticipantFactory::create_inprocess_participant(dom, &bus, 7501);
+        let mut rp = DomainParticipantFactory::create_inprocess_participant(dom, &bus, 7502);
+        let t_rel = Topic {
+            name: "GapAndInlineQos".into(),
+            type_name: "OpaqueBytes".into(),
+        };
+        let mut wq = OfferedEndpointQos::default();
+        wq.reliability.kind = ReliabilityKind::Reliable;
+        let w_rel = wp
+            .create_datawriter(&Publisher::default(), t_rel.clone(), wq, 0, 16)
+            .unwrap();
+        let mut rq_rel = RequestedEndpointQos::default();
+        rq_rel.reliability.kind = ReliabilityKind::Reliable;
+        rq_rel.history.depth = 8;
+        let r_rel = rp
+            .create_datareader(&Subscriber::default(), t_rel.clone(), rq_rel)
+            .unwrap();
+        let mut rq_be = RequestedEndpointQos::default();
+        rq_be.reliability.kind = ReliabilityKind::BestEffort;
+        let r_be = rp
+            .create_datareader(&Subscriber::default(), t_rel, rq_be)
+            .unwrap();
+        wp.discover_participant(&mut rp);
+
+        let r_loc = rp.transport.local_locator();
+        let now = Time::new(42, 0).unwrap();
+        assert_eq!(
+            wp.writers
+                .get_mut(&w_rel)
+                .unwrap()
+                .write(vec![], Time::INVALID),
+            Err(ReturnCode::BadParameter)
+        );
+
+        // 1. Data with inline KEY_HASH + STATUS_INFO (0x03 = dispose + unregister)
+        let mut pl = ParameterList::new();
+        pl.push(pid::KEY_HASH, vec![0x55; 16]).unwrap();
+        pl.push(pid::STATUS_INFO, vec![0, 0, 0, 0x03]).unwrap();
+        let msg1 = RtpsMessage {
+            header: RtpsHeader::new(wp.guid_prefix),
+            submessages: vec![RtpsSubmessage::Data(DataSubmessage {
+                extra_flags: 0,
+                reader_id: EntityId::UNKNOWN,
+                writer_id: w_rel,
+                writer_sn: SequenceNumber::ONE,
+                inline_qos: Some(pl),
+                serialized_payload: vec![1, 2, 3, 4],
+                data_flag: true,
+                key_flag: false,
+            })],
+        };
+        wp.transport
+            .send_to(r_loc, &msg1.encode(true).unwrap())
+            .unwrap();
+        rp.drive(now).unwrap();
+        assert_eq!(rp.readers.get_mut(&r_rel).unwrap().read_raw(8).len(), 1);
+        assert_eq!(rp.readers.get_mut(&r_be).unwrap().read_raw(8).len(), 1);
+
+        // 2. Buffer out-of-order SN=3, then emit GAP covering SN=2 -> drains SN=3 cleanly
+        let msg3 = RtpsMessage {
+            header: RtpsHeader::new(wp.guid_prefix),
+            submessages: vec![RtpsSubmessage::Data(DataSubmessage {
+                extra_flags: 0,
+                reader_id: EntityId::UNKNOWN,
+                writer_id: w_rel,
+                writer_sn: SequenceNumber::from_i64(3),
+                inline_qos: None,
+                serialized_payload: vec![9, 9, 9, 9],
+                data_flag: true,
+                key_flag: false,
+            })],
+        };
+        wp.transport
+            .send_to(r_loc, &msg3.encode(true).unwrap())
+            .unwrap();
+        rp.drive(now).unwrap();
+
+        let gap_msg = RtpsMessage {
+            header: RtpsHeader::new(wp.guid_prefix),
+            submessages: vec![RtpsSubmessage::Gap(GapSubmessage {
+                reader_id: EntityId::UNKNOWN,
+                writer_id: w_rel,
+                gap_start: SequenceNumber::from_i64(2),
+                gap_list: SequenceNumberSet::new(SequenceNumber::from_i64(3)),
+            })],
+        };
+        wp.transport
+            .send_to(r_loc, &gap_msg.encode(true).unwrap())
+            .unwrap();
+        rp.drive(now).unwrap();
+        let taken = rp.readers.get_mut(&r_rel).unwrap().take_raw(8);
+        assert!(taken.iter().any(|s| s.payload == vec![9, 9, 9, 9]));
+
+        // 3. Chunked AckNack repair batches exceeding MAX_REPAIR_BATCH_BYTES (56_000)
+        let t_big = Topic {
+            name: "BigRepairs".into(),
+            type_name: "OpaqueBytes".into(),
+        };
+        let w_big = wp
+            .create_datawriter(&Publisher::default(), t_big.clone(), wq, 0, 8)
+            .unwrap();
+        let r_big = rp
+            .create_datareader(&Subscriber::default(), t_big, rq_rel)
+            .unwrap();
+        wp.discover_participant(&mut rp);
+
+        bus.set_faults(FaultConfig {
+            partitioned: true,
+            ..Default::default()
+        });
+        wp.writers
+            .get_mut(&w_big)
+            .unwrap()
+            .write(vec![0xAA; 32_000], now)
+            .unwrap();
+        wp.writers
+            .get_mut(&w_big)
+            .unwrap()
+            .write(vec![0xBB; 32_000], now)
+            .unwrap();
+        wp.drive(now).unwrap(); // dropped by partitioned bus
+        bus.set_faults(FaultConfig::default());
+
+        let hb = RtpsMessage {
+            header: RtpsHeader::new(wp.guid_prefix),
+            submessages: vec![RtpsSubmessage::Heartbeat(HeartbeatSubmessage {
+                final_flag: false,
+                liveliness_flag: false,
+                reader_id: EntityId::UNKNOWN,
+                writer_id: w_big,
+                first_sn: SequenceNumber::ONE,
+                last_sn: SequenceNumber::from_i64(2),
+                count: 9,
+            })],
+        };
+        wp.transport
+            .send_to(r_loc, &hb.encode(true).unwrap())
+            .unwrap();
+        rp.drive(now).unwrap(); // queues & sends AckNack
+        wp.drive(now).unwrap(); // queues & sends chunked repair batches (>56KB)
+        rp.drive(now).unwrap(); // ingests repaired samples
+        let repaired = rp.readers.get_mut(&r_big).unwrap().take_raw(8);
+        assert_eq!(repaired.len(), 2);
+        assert_eq!(repaired[0].payload.len(), 32_000);
+        assert_eq!(repaired[1].payload.len(), 32_000);
     }
 
     fn topic_be(p: &DomainParticipant) -> Topic {

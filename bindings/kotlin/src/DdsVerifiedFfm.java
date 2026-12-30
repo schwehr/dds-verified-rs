@@ -25,6 +25,7 @@ public final class DdsVerifiedFfm {
     private static final boolean SIZE_T_IS_32 = (SIZE_T.byteSize() == 4);
     private static final SymbolLookup LOOKUP = loadLookup();
 
+    @SuppressWarnings("restricted")
     private static SymbolLookup loadLookup() {
         String envPath = System.getProperty("dds.verified.lib");
         if (envPath == null || envPath.isEmpty()) {
@@ -41,6 +42,7 @@ public final class DdsVerifiedFfm {
         return SymbolLookup.libraryLookup(mapped, Arena.global());
     }
 
+    @SuppressWarnings("restricted")
     private static MethodHandle downcall(String name, FunctionDescriptor fd) {
         MemorySegment sym = LOOKUP.find(name)
             .orElseThrow(() -> new UnsatisfiedLinkError("Missing FFI symbol: " + name));
@@ -93,6 +95,7 @@ public final class DdsVerifiedFfm {
     private DdsVerifiedFfm() {}
 
     public static final class DdsException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
         public final int code;
         public DdsException(int code, String ctx) {
             super(ctx + " (rc=" + code + ")");

@@ -10,28 +10,28 @@
       "file": "verify/esbmc/seq_num_set.c",
       "solver": "z3",
       "status": "SUCCESSFUL",
-      "wall_time_s": 15.904
+      "wall_time_s": 29.881
     },
     {
       "name": "rtps_ports_bitwuzla",
       "file": "verify/esbmc/rtps_ports.c",
       "solver": "bitwuzla",
       "status": "SUCCESSFUL",
-      "wall_time_s": 0.779
+      "wall_time_s": 1.35
     },
     {
       "name": "rtps_ports_boolector",
       "file": "verify/esbmc/rtps_ports.c",
       "solver": "boolector",
       "status": "SUCCESSFUL",
-      "wall_time_s": 0.739
+      "wall_time_s": 1.345
     },
     {
       "name": "frer_window_z3",
       "file": "verify/esbmc/frer_window.c",
       "solver": "z3",
       "status": "SUCCESSFUL",
-      "wall_time_s": 0.729
+      "wall_time_s": 1.433
     }
   ]
 }

@@ -575,6 +575,21 @@ mod tests {
             RobotControlServer::try_new(-1.0).err(),
             Some(ReturnCode::BadParameter)
         );
+        let mut zero_srv = RobotControlServer::try_new(0.0).unwrap();
+        assert_eq!(
+            zero_srv.handle(RobotCall::SetSpeed(0.0)),
+            (
+                RemoteExceptionCode::Ok,
+                RobotReturn::SetSpeed(RobotSetSpeedResult::Ok(0.0))
+            )
+        );
+        assert_eq!(
+            zero_srv.handle(RobotCall::SetSpeed(0.1)),
+            (
+                RemoteExceptionCode::Ok,
+                RobotReturn::SetSpeed(RobotSetSpeedResult::TooFast)
+            )
+        );
         assert!(RobotControlServer::try_new(10.0).is_ok());
         // Direct fail-closed safety check even if constructed via `new(NaN)` or mutated
         let mut nan_srv = RobotControlServer::new(f32::NAN);
@@ -658,6 +673,15 @@ mod tests {
         let replies = client.poll_returns(&mut client_dp, 16).unwrap();
         assert_eq!(replies.len(), 6);
         assert_eq!(client.requester.pending_count(), 0);
+        let mut dummy_wire = [0u8; 32];
+        assert_eq!(
+            RobotReturn::SetSpeed(RobotSetSpeedResult::UnknownException {
+                disc: TOO_FAST_EX_HASH,
+                dummy: 0
+            })
+            .encode(&mut SliceWriter::new(&mut dummy_wire, true)),
+            Err(ReturnCode::BadParameter)
+        );
         assert_eq!(
             replies[0],
             (
@@ -809,6 +833,24 @@ mod tests {
             1
         );
         assert_eq!(client.requester.pending_count(), 0);
+        assert!(
+            client
+                .requester
+                .send_request(
+                    &mut client_dp,
+                    "arm0",
+                    &vec![0u8; crate::protocol::MAX_RPC_PAYLOAD_LEN],
+                    t0
+                )
+                .is_ok()
+        );
+        assert_eq!(
+            client
+                .requester
+                .expire_stale(Time::new(10, 0).unwrap(), Duration::new(5, 0).unwrap())
+                .unwrap(),
+            1
+        );
         for _ in 0..MAX_PENDING_REQUESTS {
             client
                 .call(&mut client_dp, "arm0", &RobotCall::GetSpeed, t0)

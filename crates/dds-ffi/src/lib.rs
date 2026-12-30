@@ -82,8 +82,9 @@ fn check_opt_out<T>(ptr: *mut T) -> DdsResult<()> {
 }
 
 /// # Safety
-/// Caller MUST pass either `NULL` or a valid NUL-terminated byte string whose allocation
-/// extends at least up to the first `0x00` byte (with length `<= max_len <= MAX_C_EXPR_LEN`).
+/// Caller MUST pass either `NULL` or a pointer to a valid, immutable NUL-terminated byte
+/// string for the entire lifetime `'a` whose readable allocation spans at least through the
+/// first `0x00` byte or `max_len.min(MAX_C_EXPR_LEN) + 1` bytes, whichever comes first.
 pub(crate) unsafe fn read_c_bytes<'a>(ptr: *const c_char, max_len: usize) -> DdsResult<&'a [u8]> {
     if ptr.is_null() {
         return Err(ReturnCode::BadParameter);
@@ -100,8 +101,9 @@ pub(crate) unsafe fn read_c_bytes<'a>(ptr: *const c_char, max_len: usize) -> Dds
 }
 
 /// # Safety
-/// Caller MUST pass either `NULL` or a valid NUL-terminated UTF-8 string whose allocation
-/// extends at least up to the first `0x00` byte (with length `<= max_len <= MAX_C_EXPR_LEN`).
+/// Caller MUST pass either `NULL` or a valid, immutable NUL-terminated UTF-8 string whose
+/// readable allocation extends at least through the first `0x00` byte or
+/// `max_len.min(MAX_C_EXPR_LEN) + 1` bytes, whichever comes first.
 pub(crate) unsafe fn read_c_str(ptr: *const c_char, max_len: usize) -> DdsResult<String> {
     // SAFETY: Caller upholds NUL-terminated valid C-string preconditions.
     let slice = unsafe { read_c_bytes(ptr, max_len)? };
@@ -1172,6 +1174,7 @@ mod tests {
         for i in 0..super::handles::MAX_HANDLES {
             assert!(tbl.insert(i as u32).is_ok());
         }
+        assert_eq!(tbl.get(1).err(), Some(ReturnCode::BadParameter)); // gen_id == 0 with valid idx < len
         assert_eq!(tbl.insert(0).err(), Some(ReturnCode::OutOfResources));
 
         assert_eq!(
@@ -1186,6 +1189,30 @@ mod tests {
             extract_ffi_payload(&[1, 0, 0, 0, b'x', 0]).err(),
             Some(ReturnCode::BadParameter)
         );
+        assert_eq!(
+            extract_ffi_payload(&[1, 0, 0, 0, b'x', 0, 0, 9]).err(),
+            Some(ReturnCode::BadParameter)
+        );
+        assert_eq!(
+            extract_ffi_payload(&[1, 0, 0, 0, b'x', 0, 9, 0]).err(),
+            Some(ReturnCode::BadParameter)
+        );
+        assert_eq!(
+            extract_ffi_payload(&[1, 0, 0, 0, b'x', 9, 0, 0]).err(),
+            Some(ReturnCode::BadParameter)
+        );
+        let over_buf = vec![0x5Au8; super::handles::MAX_FFI_PAYLOAD_LEN + 1];
+        unsafe {
+            assert_eq!(
+                read_byte_slice(over_buf.as_ptr(), super::handles::MAX_FFI_PAYLOAD_LEN)
+                    .map(|s| s.len()),
+                Ok(super::handles::MAX_FFI_PAYLOAD_LEN)
+            );
+            assert_eq!(
+                read_byte_slice(over_buf.as_ptr(), super::handles::MAX_FFI_PAYLOAD_LEN + 1).err(),
+                Some(ReturnCode::BadParameter)
+            );
+        }
 
         unsafe {
             assert_eq!(

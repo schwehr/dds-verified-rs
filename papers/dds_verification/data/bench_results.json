@@ -1,0 +1,41 @@
+{
+  "profile": "release (opt-level=3, lto=thin)",
+  "environment": {"arch": "x86_64", "os": "linux", "cpu": "AMD EPYC 7B13"},
+  "benchmarks": [
+    {"name": "cdr_roundtrip_64b", "category": "micro", "payload_bytes": 64, "samples": 200, "batch": 200, "p50_ns": 51.55, "p95_ns": 57.75, "p99_ns": 1658.70, "mean_ns": 83.68, "ops_per_sec": 11950215.40},
+    {"name": "cdr_roundtrip_1kb", "category": "micro", "payload_bytes": 1024, "samples": 200, "batch": 100, "p50_ns": 79.09, "p95_ns": 115.30, "p99_ns": 147.21, "mean_ns": 94.35, "ops_per_sec": 10598609.46},
+    {"name": "seq_num_set_insert_contains", "category": "micro", "payload_bytes": 32, "samples": 200, "batch": 200, "p50_ns": 12.55, "p95_ns": 14.75, "p99_ns": 18.70, "mean_ns": 23.42, "ops_per_sec": 42704018.45},
+    {"name": "qos_check_rxo_8_policies", "category": "micro", "payload_bytes": 0, "samples": 200, "batch": 500, "p50_ns": 15.12, "p95_ns": 17.24, "p99_ns": 72.78, "mean_ns": 18.55, "ops_per_sec": 53913005.97},
+    {"name": "tsn_frer_accept_window", "category": "micro", "payload_bytes": 2, "samples": 200, "batch": 500, "p50_ns": 5.18, "p95_ns": 8.54, "p99_ns": 10.04, "mean_ns": 6.51, "ops_per_sec": 153574209.36},
+    {"name": "tsn_cbs_step_nanobits", "category": "micro", "payload_bytes": 0, "samples": 200, "batch": 500, "p50_ns": 8.82, "p95_ns": 9.12, "p99_ns": 11.38, "mean_ns": 12.56, "ops_per_sec": 79601736.59},
+    {"name": "sql_filter_parse_and_eval", "category": "micro", "payload_bytes": 27, "samples": 150, "batch": 20, "p50_ns": 718.45, "p95_ns": 828.50, "p99_ns": 6954.45, "mean_ns": 845.82, "ops_per_sec": 1182279.06},
+    {"name": "rpc_md5_hash_and_header", "category": "micro", "payload_bytes": 32, "samples": 200, "batch": 50, "p50_ns": 321.80, "p95_ns": 339.00, "p99_ns": 543.82, "mean_ns": 342.11, "ops_per_sec": 2923056.96},
+    {"name": "monitoring_stat_i32_record", "category": "micro", "payload_bytes": 4, "samples": 200, "batch": 500, "p50_ns": 7.12, "p95_ns": 7.88, "p99_ns": 19.56, "mean_ns": 10.03, "ops_per_sec": 99701891.34},
+    {"name": "inproc_reliable_pubsub_64b", "category": "macro", "payload_bytes": 64, "samples": 100, "batch": 1, "p50_ns": 1690.00, "p95_ns": 2520.00, "p99_ns": 3030.00, "mean_ns": 2211.20, "ops_per_sec": 452243.13},
+    {"name": "inproc_reliable_pubsub_1kb", "category": "macro", "payload_bytes": 1024, "samples": 100, "batch": 1, "p50_ns": 2130.00, "p95_ns": 5510.00, "p99_ns": 6440.00, "mean_ns": 2956.50, "ops_per_sec": 338237.78},
+    {"name": "inproc_reliable_pubsub_16kb", "category": "macro", "payload_bytes": 16384, "samples": 100, "batch": 1, "p50_ns": 15551.00, "p95_ns": 33780.00, "p99_ns": 149010.00, "mean_ns": 20441.87, "ops_per_sec": 48919.20},
+    {"name": "udp_loopback_reliable_pubsub_64b", "category": "macro", "payload_bytes": 64, "samples": 80, "batch": 1, "p50_ns": 30220.00, "p95_ns": 55680.00, "p99_ns": 218230.00, "mean_ns": 39657.05, "ops_per_sec": 25216.20},
+    {"name": "rpc_robot_and_monitoring_cycle", "category": "macro", "payload_bytes": 64, "samples": 100, "batch": 1, "p50_ns": 7971.00, "p95_ns": 12931.00, "p99_ns": 40010.00, "mean_ns": 9310.68, "ops_per_sec": 107403.54}
+  ],
+  "size_of_bytes": {
+    "SequenceNumberSet": 44,
+    "OfferedEndpointQos": 112,
+    "RequestedEndpointQos": 76,
+    "FrerRecoveryWindow": 48,
+    "CreditBasedShaper": 80,
+    "HistoryCache": 112,
+    "DataWriter": 392,
+    "DataReader": 720,
+    "Int32StatAccumulator": 32
+  },
+  "memory_baseline_kib": {
+    "vm_rss_kib": 2796,
+    "vm_hwm_kib": 2796,
+    "vm_data_kib": 240
+  },
+  "memory_scaling": [
+    {"participant_pairs": 1, "vm_rss_kib": 3088, "delta_rss_kib": 292, "per_pair_rss_kib": 292.00, "vm_data_kib": 240},
+    {"participant_pairs": 10, "vm_rss_kib": 3256, "delta_rss_kib": 460, "per_pair_rss_kib": 46.00, "vm_data_kib": 376},
+    {"participant_pairs": 100, "vm_rss_kib": 4932, "delta_rss_kib": 2136, "per_pair_rss_kib": 21.36, "vm_data_kib": 2364}
+  ]
+}

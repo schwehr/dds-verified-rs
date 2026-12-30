@@ -1,0 +1,21 @@
+{
+  "target": "verify/fuzz/fuzz_dds_ffi.c + Rust libdds_ffi.so (ASan+LSan+SanCov across all 5 crates)",
+  "sanitizers": [
+    "fuzzer",
+    "address",
+    "leak",
+    "undefined",
+    "rust_sancov_8bit_counters"
+  ],
+  "exit_code": 0,
+  "configured_seconds": 60,
+  "wall_time_s": 61.703,
+  "total_execs": 2047491,
+  "avg_exec_per_sec": 33565,
+  "peak_rss_mb": 501,
+  "new_units_added": 7581,
+  "final_cov_edges": 2923,
+  "final_features": 6012,
+  "corpus_files": 1303,
+  "crash_artifacts": 0
+}

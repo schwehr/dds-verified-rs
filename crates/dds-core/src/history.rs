@@ -1367,4 +1367,64 @@ mod tests {
             Err(SampleRejectedStatusKind::RejectedByInstancesLimit)
         );
     }
+
+    #[test]
+    fn read_max_samples_tiebreak_eviction_and_re_alive_paths() {
+        let mut cfg = HistoryConfig::default();
+        cfg.ownership.kind = OwnershipKind::Exclusive;
+        cfg.history.depth = 1;
+        cfg.destination_order.kind = DestinationOrderKind::BySourceTimestamp;
+        let mut h = HistoryCache::new(cfg).unwrap();
+        let w1 = Guid::new(GuidPrefix([1u8; 12]), EntityId([0, 0, 1, 2]));
+        let w2 = Guid::new(GuidPrefix([2u8; 12]), EntityId([0, 0, 1, 2]));
+        let k_a = InstanceHandle([81u8; 16]);
+        let k_b = InstanceHandle([82u8; 16]);
+        let t0 = Time::new(10, 0).unwrap();
+        let t1 = Time::new(11, 0).unwrap();
+
+        // Equal ownership strength tiebreaker: higher GUID wins.
+        assert!(
+            h.insert_sample_checked(k_a, vec![1], t0, t0, w1, 10, SequenceNumber::ONE)
+                .unwrap()
+                .0
+        );
+        assert!(
+            h.insert_sample_checked(k_a, vec![2], t1, t1, w2, 10, SequenceNumber::from_i64(2))
+                .unwrap()
+                .0
+        );
+        // Unread KeepLast(1) eviction increments lost_count; w1 now loses tiebreak.
+        assert_eq!(h.lost_count(), 1);
+        assert!(
+            !h.insert_sample_checked(k_a, vec![9], t1, t1, w1, 10, SequenceNumber::from_i64(3))
+                .unwrap()
+                .0
+        );
+
+        // Second instance for multi-instance read(..., max_samples = 1) inner/outer breaks.
+        assert!(
+            h.insert_sample_checked(k_b, vec![3], t0, t0, w2, 10, SequenceNumber::ONE)
+                .unwrap()
+                .0
+        );
+        let rd1 = h.read(
+            SampleStateMask::ANY,
+            ViewStateMask::ANY,
+            InstanceStateMask::ANY,
+            1,
+        );
+        assert_eq!(rd1.len(), 1);
+
+        // Transition NOT_ALIVE_NO_WRITERS -> ALIVE via re-registration.
+        h.unregister_writer(k_a, w1, t1).unwrap();
+        h.unregister_writer(k_a, w2, t1).unwrap();
+        h.register_instance(k_a, w2, 10).unwrap();
+        let meta = h.take(
+            SampleStateMask::ANY,
+            ViewStateMask::ANY,
+            InstanceStateMask::ANY,
+            10,
+        );
+        assert!(!meta.is_empty());
+    }
 }

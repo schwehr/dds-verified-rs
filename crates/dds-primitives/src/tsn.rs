@@ -751,10 +751,14 @@ mod tests {
         assert!(!win.accept(100u16.wrapping_add(32768))); // BUG-001 i16::MIN regression
         // Normal frame 103 must STILL be accepted (recov_seq_num was NOT corrupted by rogue 200!)
         assert!(win.accept(103));
-        assert_eq!(win.passed_frames(), 4);
+        assert!(!win.accept(103u16 + 16)); // exact shift == history_len boundary is rogue
+        assert!(win.accept(103u16 + 15)); // max valid shift == history_len - 1 (now recov = 118)
+        assert!(win.accept(118u16 - 14)); // unseen backward delta 14 accepted
+        assert!(!win.accept(118u16 - 16)); // exact stale rogue boundary
+        assert_eq!(win.passed_frames(), 6);
         assert_eq!(win.discarded_duplicates(), 2);
-        assert_eq!(win.out_of_order_frames(), 2);
-        assert_eq!(win.rogue_packets(), 3);
+        assert_eq!(win.out_of_order_frames(), 4);
+        assert_eq!(win.rogue_packets(), 5);
 
         // Reset + u16 wraparound + history_len = 64 branch
         win.reset();

@@ -1153,5 +1153,119 @@ mod tests {
                 .unwrap()
                 .is_empty()
         );
+        assert_eq!(
+            collector2.take_logs(&mut a2_dp, 4).err(),
+            Some(ReturnCode::BadParameter)
+        );
+        assert_eq!(
+            collector2.take_resource_snapshots(&mut a2_dp, 4).err(),
+            Some(ReturnCode::BadParameter)
+        );
+        assert_eq!(
+            agent2
+                .emit_log(
+                    &mut a2_dp,
+                    SYSLOG_FACILITY_MIDDLEWARE,
+                    LoggingLevel::Emergency,
+                    &"x".repeat(MAX_LOG_STR_LEN + 1),
+                    "msg",
+                    t0,
+                )
+                .err(),
+            Some(ReturnCode::BadParameter)
+        );
+        assert_eq!(
+            agent2
+                .emit_log(
+                    &mut a2_dp,
+                    SYSLOG_FACILITY_MIDDLEWARE,
+                    LoggingLevel::Emergency,
+                    "M\0D",
+                    "msg",
+                    t0,
+                )
+                .err(),
+            Some(ReturnCode::BadParameter)
+        );
+        assert_eq!(
+            agent2
+                .emit_log(
+                    &mut a2_dp,
+                    SYSLOG_FACILITY_MIDDLEWARE,
+                    LoggingLevel::Emergency,
+                    "ID",
+                    "bad\0msg",
+                    t0,
+                )
+                .err(),
+            Some(ReturnCode::BadParameter)
+        );
+        assert_eq!(
+            agent2
+                .emit_log(
+                    &mut o2_dp,
+                    SYSLOG_FACILITY_MIDDLEWARE,
+                    LoggingLevel::Emergency,
+                    "ID",
+                    "okmsg",
+                    t0,
+                )
+                .err(),
+            Some(ReturnCode::BadParameter)
+        );
+        agent2
+            .publish_resource_snapshot(&mut a2_dp, &[], t0)
+            .unwrap();
+        agent2
+            .publish_resource_snapshot(&mut a2_dp, &["NO_MATCH*".into()], t0)
+            .unwrap();
+        assert_eq!(
+            agent2.publish_resource_snapshot(&mut o2_dp, &[], t0).err(),
+            Some(ReturnCode::BadParameter)
+        );
+        let mut empty_sub = Subscriber::default();
+        empty_sub.partitions.push("x".into());
+        assert!(MonitoringCollector::attach(&mut o2_dp, &empty_sub).is_ok());
+        assert_eq!(
+            agent2
+                .poll_admin_requests(&mut a2_dp, 4, Time::INVALID)
+                .err(),
+            Some(ReturnCode::BadParameter)
+        );
+        assert_eq!(
+            agent2.poll_admin_requests(&mut o2_dp, 4, t0).err(),
+            Some(ReturnCode::BadParameter)
+        );
+        let a2_adm_dr = a2_dp
+            .readers
+            .get_mut(&agent2.admin_replier.reader_eid)
+            .unwrap();
+        a2_adm_dr
+            .cache
+            .register_instance(kh, a2_log_guid, 0)
+            .unwrap();
+        a2_adm_dr
+            .cache
+            .dispose_instance(kh, a2_log_guid, t0)
+            .unwrap();
+        let _ = a2_adm_dr.cache.insert_sample(
+            kh,
+            vec![0xff],
+            t0,
+            t0,
+            a2_log_guid,
+            0,
+            dds_primitives::SequenceNumber::from_i64(950),
+        );
+        let _ = a2_adm_dr.cache.insert_sample(
+            kh,
+            vec![0x00, 0x01, 0x00, 0x00, 0x00],
+            t0,
+            t0,
+            a2_log_guid,
+            0,
+            dds_primitives::SequenceNumber::from_i64(951),
+        );
+        assert_eq!(agent2.poll_admin_requests(&mut a2_dp, 8, t0).unwrap(), 0);
     }
 }

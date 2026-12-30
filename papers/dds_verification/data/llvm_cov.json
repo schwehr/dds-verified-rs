@@ -2,25 +2,25 @@
   "llvm_cov_version": "LLVM (http://llvm.org/):\n  LLVM version 23.1.5-rust-1.100.1-stable\n  Optimized build.",
   "production_summary": {
     "files": 24,
-    "lines_count": 13850,
-    "lines_covered": 13713,
-    "lines_pct": 99.01,
-    "regions_count": 16274,
-    "regions_covered": 15471,
-    "regions_pct": 95.07,
-    "functions_count": 762,
-    "functions_covered": 761,
-    "functions_pct": 99.87
+    "lines_count": 14514,
+    "lines_covered": 14387,
+    "lines_pct": 99.12,
+    "regions_count": 16964,
+    "regions_covered": 16184,
+    "regions_pct": 95.4,
+    "functions_count": 770,
+    "functions_covered": 770,
+    "functions_pct": 100.0
   },
   "files": [
     {
       "file": "crates/dds-core/src/dcps.rs",
-      "lines_count": 1308,
-      "lines_covered": 1285,
-      "lines_pct": 98.24,
-      "functions_count": 67,
-      "functions_covered": 66,
-      "functions_pct": 98.51
+      "lines_count": 1696,
+      "lines_covered": 1679,
+      "lines_pct": 99.0,
+      "functions_count": 73,
+      "functions_covered": 73,
+      "functions_pct": 100
     },
     {
       "file": "crates/dds-core/src/discovery.rs",
@@ -42,11 +42,11 @@
     },
     {
       "file": "crates/dds-core/src/history.rs",
-      "lines_count": 1061,
-      "lines_covered": 1052,
-      "lines_pct": 99.15,
-      "functions_count": 44,
-      "functions_covered": 44,
+      "lines_count": 1108,
+      "lines_covered": 1100,
+      "lines_pct": 99.28,
+      "functions_count": 45,
+      "functions_covered": 45,
       "functions_pct": 100
     },
     {
@@ -69,9 +69,9 @@
     },
     {
       "file": "crates/dds-core/src/tsn_runtime.rs",
-      "lines_count": 711,
-      "lines_covered": 704,
-      "lines_pct": 99.02,
+      "lines_count": 720,
+      "lines_covered": 713,
+      "lines_pct": 99.03,
       "functions_count": 40,
       "functions_covered": 40,
       "functions_pct": 100
@@ -87,27 +87,27 @@
     },
     {
       "file": "crates/dds-ffi/src/lib.rs",
-      "lines_count": 956,
-      "lines_covered": 945,
-      "lines_pct": 98.85,
-      "functions_count": 74,
-      "functions_covered": 74,
+      "lines_count": 974,
+      "lines_covered": 963,
+      "lines_pct": 98.87,
+      "functions_count": 75,
+      "functions_covered": 75,
       "functions_pct": 100
     },
     {
       "file": "crates/dds-monitoring/src/agent.rs",
-      "lines_count": 920,
-      "lines_covered": 908,
-      "lines_pct": 98.7,
+      "lines_count": 1025,
+      "lines_covered": 1016,
+      "lines_pct": 99.12,
       "functions_count": 30,
       "functions_covered": 30,
       "functions_pct": 100
     },
     {
       "file": "crates/dds-monitoring/src/stats.rs",
-      "lines_count": 447,
-      "lines_covered": 443,
-      "lines_pct": 99.11,
+      "lines_count": 477,
+      "lines_covered": 473,
+      "lines_pct": 99.16,
       "functions_count": 19,
       "functions_covered": 19,
       "functions_pct": 100
@@ -150,9 +150,9 @@
     },
     {
       "file": "crates/dds-primitives/src/qos.rs",
-      "lines_count": 644,
-      "lines_covered": 643,
-      "lines_pct": 99.84,
+      "lines_count": 656,
+      "lines_covered": 655,
+      "lines_pct": 99.85,
       "functions_count": 30,
       "functions_covered": 30,
       "functions_pct": 100
@@ -168,9 +168,9 @@
     },
     {
       "file": "crates/dds-primitives/src/seq_num.rs",
-      "lines_count": 358,
-      "lines_covered": 355,
-      "lines_pct": 99.16,
+      "lines_count": 362,
+      "lines_covered": 359,
+      "lines_pct": 99.17,
       "functions_count": 32,
       "functions_covered": 32,
       "functions_pct": 100
@@ -186,8 +186,8 @@
     },
     {
       "file": "crates/dds-primitives/src/time.rs",
-      "lines_count": 262,
-      "lines_covered": 262,
+      "lines_count": 272,
+      "lines_covered": 272,
       "lines_pct": 100,
       "functions_count": 21,
       "functions_covered": 21,
@@ -195,8 +195,8 @@
     },
     {
       "file": "crates/dds-primitives/src/tsn.rs",
-      "lines_count": 323,
-      "lines_covered": 323,
+      "lines_count": 327,
+      "lines_covered": 327,
       "lines_pct": 100,
       "functions_count": 20,
       "functions_covered": 20,
@@ -213,9 +213,9 @@
     },
     {
       "file": "crates/dds-rpc/src/robot.rs",
-      "lines_count": 829,
-      "lines_covered": 826,
-      "lines_pct": 99.64,
+      "lines_count": 866,
+      "lines_covered": 863,
+      "lines_pct": 99.65,
       "functions_count": 27,
       "functions_covered": 27,
       "functions_pct": 100

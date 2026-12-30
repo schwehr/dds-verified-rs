@@ -1,0 +1,298 @@
+{
+  "total_mutants": 32,
+  "killed": 32,
+  "survived": 0,
+  "compile_errors": 0,
+  "kill_score_pct": 100.0,
+  "total_wall_s": 121.52,
+  "results": [
+    {
+      "id": "MUT-001",
+      "crate": "dds-primitives",
+      "file": "crates/dds-primitives/src/cdr.rs",
+      "description": "Reject 8-byte alignment in cdr::align_up",
+      "status": "KILLED",
+      "evidence": "---- cdr::tests::encapsulation_and_align stdout ----",
+      "wall_s": 2.56
+    },
+    {
+      "id": "MUT-002",
+      "crate": "dds-primitives",
+      "file": "crates/dds-primitives/src/cdr.rs",
+      "description": "Invert is_little_endian encoding check",
+      "status": "KILLED",
+      "evidence": "---- cdr::tests::encapsulation_and_align stdout ----",
+      "wall_s": 2.63
+    },
+    {
+      "id": "MUT-003",
+      "crate": "dds-primitives",
+      "file": "crates/dds-primitives/src/time.rs",
+      "description": "Off-by-one boundary on Duration::new nanosec == 1e9",
+      "status": "KILLED",
+      "evidence": "---- time::tests::duration_validation_arithmetic_and_ordering stdout ----",
+      "wall_s": 2.79
+    },
+    {
+      "id": "MUT-004",
+      "crate": "dds-primitives",
+      "file": "crates/dds-primitives/src/time.rs",
+      "description": "Off-by-one boundary in Duration::from_millis",
+      "status": "KILLED",
+      "evidence": "---- time::tests::duration_validation_arithmetic_and_ordering stdout ----",
+      "wall_s": 2.62
+    },
+    {
+      "id": "MUT-005",
+      "crate": "dds-primitives",
+      "file": "crates/dds-primitives/src/seq_num.rs",
+      "description": "Treat SequenceNumber::ZERO as positive",
+      "status": "KILLED",
+      "evidence": "---- seq_num::tests::seq_num_ordering_and_next stdout ----",
+      "wall_s": 2.68
+    },
+    {
+      "id": "MUT-006",
+      "crate": "dds-primitives",
+      "file": "crates/dds-primitives/src/seq_num.rs",
+      "description": "Off-by-one cap on SequenceNumberSet num_bits == 256",
+      "status": "KILLED",
+      "evidence": "---- seq_num::tests::seq_num_set_msb_bitmap stdout ----",
+      "wall_s": 2.5
+    },
+    {
+      "id": "MUT-007",
+      "crate": "dds-primitives",
+      "file": "crates/dds-primitives/src/qos.rs",
+      "description": "Reject equal Durability QoS in RxO check",
+      "status": "KILLED",
+      "evidence": "---- qos::tests::default_qos_valid_and_rxo_compatible stdout ----",
+      "wall_s": 2.77
+    },
+    {
+      "id": "MUT-008",
+      "crate": "dds-primitives",
+      "file": "crates/dds-primitives/src/qos.rs",
+      "description": "Asymmetric Ownership QoS check in RxO",
+      "status": "KILLED",
+      "evidence": "---- qos::tests::rxo_detects_all_8_incompatible_policies stdout ----",
+      "wall_s": 2.66
+    },
+    {
+      "id": "MUT-009",
+      "crate": "dds-primitives",
+      "file": "crates/dds-primitives/src/qos.rs",
+      "description": "Bypass Reliability RxO check",
+      "status": "KILLED",
+      "evidence": "---- qos::tests::rxo_detects_all_8_incompatible_policies stdout ----",
+      "wall_s": 2.7
+    },
+    {
+      "id": "MUT-010",
+      "crate": "dds-primitives",
+      "file": "crates/dds-primitives/src/tsn.rs",
+      "description": "Off-by-one FRER rogue threshold check",
+      "status": "KILLED",
+      "evidence": "---- tsn::tests::frer_vector_recovery_ieee_8021cb_compliance stdout ----",
+      "wall_s": 2.67
+    },
+    {
+      "id": "MUT-011",
+      "crate": "dds-core",
+      "file": "crates/dds-core/src/rtps.rs",
+      "description": "Invert RTPS 8.3.8.4 GAP [gap_start, base-1] condition",
+      "status": "KILLED",
+      "evidence": "---- dcps::tests::inline_qos_gap_and_chunked_repair_batches stdout ----",
+      "wall_s": 6.38
+    },
+    {
+      "id": "MUT-012",
+      "crate": "dds-core",
+      "file": "crates/dds-core/src/rtps.rs",
+      "description": "Accept duplicate AckNack count on writer",
+      "status": "KILLED",
+      "evidence": "---- rtps::tests::stateful_retransmission_and_gap_recovery stdout ----",
+      "wall_s": 5.14
+    },
+    {
+      "id": "MUT-013",
+      "crate": "dds-core",
+      "file": "crates/dds-core/src/rtps.rs",
+      "description": "Accept writer_sn == 0 in NackFragSubmessage decode",
+      "status": "KILLED",
+      "evidence": "---- rtps::tests::adversarial_rtps_wire_validation_gap_dos_and_endianness stdout ----",
+      "wall_s": 5.05
+    },
+    {
+      "id": "MUT-014",
+      "crate": "dds-core",
+      "file": "crates/dds-core/src/rtps.rs",
+      "description": "Allow last_fragment_num == 0 in HeartbeatFrag",
+      "status": "KILLED",
+      "evidence": "---- rtps::tests::adversarial_rtps_wire_validation_gap_dos_and_endianness stdout ----",
+      "wall_s": 5.19
+    },
+    {
+      "id": "MUT-015",
+      "crate": "dds-core",
+      "file": "crates/dds-core/src/filter.rs",
+      "description": "Skip dotted identifier segment validation in SQL lexer",
+      "status": "KILLED",
+      "evidence": "---- filter::tests::rejects_invalid_syntax_and_depth_bomb stdout ----",
+      "wall_s": 5.65
+    },
+    {
+      "id": "MUT-016",
+      "crate": "dds-core",
+      "file": "crates/dds-core/src/filter.rs",
+      "description": "Off-by-one cap on ORDER BY field list",
+      "status": "KILLED",
+      "evidence": "---- filter::tests::rejects_invalid_syntax_and_depth_bomb stdout ----",
+      "wall_s": 5.89
+    },
+    {
+      "id": "MUT-017",
+      "crate": "dds-core",
+      "file": "crates/dds-core/src/tsn_runtime.rs",
+      "description": "Permit zero FRER seamless trees in strict TSN validation",
+      "status": "KILLED",
+      "evidence": "---- tsn_runtime::tests::minimal_xml_talker_listener_and_cbs_clamping stdout ----",
+      "wall_s": 5.37
+    },
+    {
+      "id": "MUT-018",
+      "crate": "dds-core",
+      "file": "crates/dds-core/src/tsn_runtime.rs",
+      "description": "Corrupt TAS cycle_time_ns accumulator init",
+      "status": "KILLED",
+      "evidence": "---- tsn_runtime::tests::tas_and_cbs_scheduling_math stdout ----",
+      "wall_s": 5.01
+    },
+    {
+      "id": "MUT-019",
+      "crate": "dds-core",
+      "file": "crates/dds-core/src/dcps.rs",
+      "description": "Bypass domain isolation during participant discovery",
+      "status": "KILLED",
+      "evidence": "---- dcps::tests::gap_delivery_corrupt_wire_and_unmatched_endpoints stdout ----",
+      "wall_s": 5.67
+    },
+    {
+      "id": "MUT-020",
+      "crate": "dds-core",
+      "file": "crates/dds-core/src/transport.rs",
+      "description": "Off-by-one on InProcessBus queue capacity limit",
+      "status": "KILLED",
+      "evidence": "---- transport::tests::bus_unknown_destination_and_queue_limit stdout ----",
+      "wall_s": 5.32
+    },
+    {
+      "id": "MUT-021",
+      "crate": "dds-rpc",
+      "file": "crates/dds-rpc/src/robot.rs",
+      "description": "Allow NaN/Inf on RobotCall::SetSpeed wire encode",
+      "status": "KILLED",
+      "evidence": "---- robot::tests::robot_control_end_to_end_over_dds_and_timeout_expiry stdout ----",
+      "wall_s": 6.23
+    },
+    {
+      "id": "MUT-022",
+      "crate": "dds-rpc",
+      "file": "crates/dds-rpc/src/robot.rs",
+      "description": "Reject zero max_speed in RobotControlServer::try_new",
+      "status": "KILLED",
+      "evidence": "---- robot::tests::robot_control_end_to_end_over_dds_and_timeout_expiry stdout ----",
+      "wall_s": 2.8
+    },
+    {
+      "id": "MUT-023",
+      "crate": "dds-rpc",
+      "file": "crates/dds-rpc/src/protocol.rs",
+      "description": "Off-by-one on MAX_RPC_PAYLOAD_LEN",
+      "status": "KILLED",
+      "evidence": "---- robot::tests::robot_control_end_to_end_over_dds_and_timeout_expiry stdout ----",
+      "wall_s": 2.73
+    },
+    {
+      "id": "MUT-024",
+      "crate": "dds-rpc",
+      "file": "crates/dds-rpc/src/robot.rs",
+      "description": "Allow TOO_FAST_EX_HASH inside UnknownException branch",
+      "status": "KILLED",
+      "evidence": "---- robot::tests::robot_control_end_to_end_over_dds_and_timeout_expiry stdout ----",
+      "wall_s": 2.79
+    },
+    {
+      "id": "MUT-025",
+      "crate": "dds-monitoring",
+      "file": "crates/dds-monitoring/src/stats.rs",
+      "description": "Reject valid 100% max in PercentStat::validate",
+      "status": "KILLED",
+      "evidence": "---- stats::tests::stat_accumulators_and_cdr_roundtrips stdout ----",
+      "wall_s": 4.59
+    },
+    {
+      "id": "MUT-026",
+      "crate": "dds-monitoring",
+      "file": "crates/dds-monitoring/src/stats.rs",
+      "description": "Off-by-one freeze bound in Int32StatAccumulator::record",
+      "status": "KILLED",
+      "evidence": "---- stats::tests::stat_accumulators_and_cdr_roundtrips stdout ----",
+      "wall_s": 3.08
+    },
+    {
+      "id": "MUT-027",
+      "crate": "dds-monitoring",
+      "file": "crates/dds-monitoring/src/agent.rs",
+      "description": "Drop equal-verbosity log messages in MonitoringAgent",
+      "status": "KILLED",
+      "evidence": "---- agent::tests::monitoring_agent_logging_and_admin_rpc_end_to_end stdout ----",
+      "wall_s": 3.01
+    },
+    {
+      "id": "MUT-028",
+      "crate": "dds-monitoring",
+      "file": "crates/dds-monitoring/src/agent.rs",
+      "description": "Off-by-one bound on MonitoringAgent::register_resource",
+      "status": "KILLED",
+      "evidence": "---- agent::tests::monitoring_agent_logging_and_admin_rpc_end_to_end stdout ----",
+      "wall_s": 3.13
+    },
+    {
+      "id": "MUT-029",
+      "crate": "dds-ffi",
+      "file": "crates/dds-ffi/src/handles.rs",
+      "description": "Bypass ABA generation equality check in HandleTable::decode_idx",
+      "status": "KILLED",
+      "evidence": "---- tests::ffi_handles_pubsub_filter_tsn_robot_stat_and_error_guards stdout ----",
+      "wall_s": 4.05
+    },
+    {
+      "id": "MUT-030",
+      "crate": "dds-ffi",
+      "file": "crates/dds-ffi/src/handles.rs",
+      "description": "Ignore non-zero trailing RTPS padding bytes in extract_ffi_payload",
+      "status": "KILLED",
+      "evidence": "---- tests::ffi_handles_table_limits_and_all_error_branches stdout ----",
+      "wall_s": 2.58
+    },
+    {
+      "id": "MUT-031",
+      "crate": "dds-ffi",
+      "file": "crates/dds-ffi/src/handles.rs",
+      "description": "Bypass identical-handle check in HandleTable::get_two_mut",
+      "status": "KILLED",
+      "evidence": "---- tests::ffi_handles_pubsub_filter_tsn_robot_stat_and_error_guards stdout ----",
+      "wall_s": 2.56
+    },
+    {
+      "id": "MUT-032",
+      "crate": "dds-ffi",
+      "file": "crates/dds-ffi/src/lib.rs",
+      "description": "Off-by-one rejection of MAX_FFI_PAYLOAD_LEN in read_byte_slice",
+      "status": "KILLED",
+      "evidence": "---- tests::ffi_handles_table_limits_and_all_error_branches stdout ----",
+      "wall_s": 2.63
+    }
+  ]
+}

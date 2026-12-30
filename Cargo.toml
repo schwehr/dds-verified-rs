@@ -6,6 +6,7 @@ members = [
     "crates/dds-rpc",
     "crates/dds-monitoring",
     "crates/dds-ffi",
+    "crates/dds-bench",
 ]
 
 [workspace.package]

@@ -486,6 +486,39 @@ mod tests {
         assert_eq!(ia_lo.snapshot().mean, 10);
 
         let mut pa = PercentStatAccumulator::new(500);
+        assert!(
+            PercentStat {
+                period_ms: 1,
+                count: 1,
+                mean: 100,
+                min: 100,
+                max: 100
+            }
+            .validate()
+            .is_ok()
+        );
+        assert!(
+            PercentStat {
+                period_ms: 1,
+                count: 2,
+                mean: 99,
+                min: 0,
+                max: 100
+            }
+            .validate()
+            .is_ok()
+        );
+        assert_eq!(
+            PercentStat {
+                period_ms: 1,
+                count: 1,
+                mean: 100,
+                min: 100,
+                max: 101
+            }
+            .validate(),
+            Err(ReturnCode::BadParameter)
+        );
         assert_eq!(pa.snapshot().count, 0);
         assert_eq!(pa.record(101), Err(ReturnCode::BadParameter));
         pa.record(20).unwrap();

@@ -782,10 +782,20 @@ mod tests {
             "<a x='unclosed/>",
             "<?unclosed",
             "<!--unclosed",
+            "<dds><node_library/></dds>",
+            "<dds><node_library name='L'><node name='N'/></node_library></dds>",
+            "<dds><node_library name='L'><node name='N'><hostname>h</hostname><mac_address>bad</mac_address></node></node_library></dds>",
+            "<dds><node_library name='L'><node name='N'><hostname>h</hostname><mac_address>00-11-22-33-44:zz</mac_address></node></node_library></dds>",
             &("<a>".repeat(40) + &"</a>".repeat(40)),
         ] {
             assert_eq!(TsnXmlParser::parse(bad), Err(ReturnCode::BadParameter));
         }
+        assert!(
+            TsnXmlParser::parse("<dds><deployment_library name='D'><deployment name='X'/></deployment_library></dds>")
+                .unwrap()
+                .endpoints
+                .is_empty()
+        );
     }
 
     #[test]

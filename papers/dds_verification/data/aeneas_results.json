@@ -1,10 +1,10 @@
 {
   "target": "crates/dds-primitives (full #![no_std], zero-alloc crate)",
-  "charon_wall_s": 1.83,
-  "llbc_bytes": 9559849,
+  "charon_wall_s": 2.643,
+  "llbc_bytes": 9561383,
   "llbc_mib": 9.12,
   "aeneas_exit_code": 1,
-  "aeneas_wall_s": 150.298,
+  "aeneas_wall_s": 226.825,
   "lean_bytes": 800832,
   "lean_lines": 17974,
   "transparent_translated": 622,

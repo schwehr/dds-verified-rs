@@ -18,7 +18,10 @@
 use crate::handles::{
     HandleTable, MAX_FFI_PAYLOAD_LEN, copy_bounded_bytes, copy_c_str_bytes, extract_ffi_payload,
 };
-use crate::{dds_version_string, out_byte_slice, read_byte_slice, read_c_bytes, write_out};
+use crate::{
+    MAX_C_EXPR_LEN, VERSION_BYTES, dds_version_string, out_byte_slice, read_byte_slice,
+    read_c_bytes, write_out,
+};
 use core::ffi::c_char;
 use core::mem::MaybeUninit;
 use dds_primitives::ReturnCode;
@@ -120,25 +123,44 @@ fn kani_ffi_c_str_and_version_string_safe() {
     } else {
         assert_eq!(res, Err(ReturnCode::BadParameter));
     }
+    // `max_len == 0` accepts only immediate NUL; `max_len > MAX_C_EXPR_LEN` clamps cleanly.
+    // SAFETY: `raw_c` is 4 readable bytes (`max_len = 0` scans index `0..=0`).
+    let zero_res = unsafe { read_c_bytes(raw_c.as_ptr().cast::<c_char>(), 0) };
+    assert_eq!(zero_res.is_ok(), raw_c[0] == 0);
+    if nul_at.is_some() {
+        // SAFETY: `nul_at.is_some()` ensures `read_c_bytes` stops before exceeding 4 bytes even when `usize::MAX` clamps to `MAX_C_EXPR_LEN`.
+        let clamped_res = unsafe { read_c_bytes(raw_c.as_ptr().cast::<c_char>(), usize::MAX) };
+        assert_eq!(clamped_res.unwrap().len(), nul_at.unwrap());
+    }
     // Null rejected safely
     // SAFETY: Null rejected before dereference.
     assert_eq!(
         unsafe { read_c_bytes(core::ptr::null(), 3) },
         Err(ReturnCode::BadParameter)
     );
+    let _ = MAX_C_EXPR_LEN;
 
-    // `dds_version_string` across arbitrary `buf_len <= 24`
+    // `dds_version_string` across arbitrary `buf_len <= 24` plus null/misaligned out_len guards
+    let mut vbuf = [MaybeUninit::<c_char>::uninit(); 24];
+    // SAFETY: NULL `out_len` is rejected before writing `vbuf`.
+    assert_eq!(
+        unsafe { dds_version_string(vbuf.as_mut_ptr().cast(), 24, core::ptr::null_mut()) },
+        ReturnCode::BadParameter as i32
+    );
     let buf_len: usize = kani::any();
     kani::assume(buf_len <= 24);
-    let mut vbuf = [MaybeUninit::<c_char>::uninit(); 24];
     let mut out_len = 0usize;
     // SAFETY: `vbuf` covers `buf_len <= 24` writable bytes; `out_len` is valid.
     let rc = unsafe { dds_version_string(vbuf.as_mut_ptr().cast(), buf_len, &mut out_len) };
-    assert_eq!(out_len, 21);
-    if buf_len >= 22 {
+    assert_eq!(out_len, VERSION_BYTES.len());
+    if buf_len > VERSION_BYTES.len() {
         assert_eq!(rc, 0);
+        for k in 0..VERSION_BYTES.len() {
+            // SAFETY: Bytes `0..=VERSION_BYTES.len()` were initialized on `Ok`.
+            assert_eq!(unsafe { vbuf[k].assume_init() } as u8, VERSION_BYTES[k]);
+        }
         // SAFETY: `vbuf[out_len]` was written as NUL.
-        assert_eq!(unsafe { vbuf[21].assume_init() }, 0);
+        assert_eq!(unsafe { vbuf[VERSION_BYTES.len()].assume_init() }, 0);
     } else {
         assert_eq!(rc, ReturnCode::OutOfResources as i32);
     }
@@ -168,12 +190,14 @@ fn kani_ffi_handle_bitpack_bijection() {
     assert_eq!(*b2, v2);
     assert_eq!(*a2, v1);
 
-    // Double free & forged handle rejection
+    // Double free & forged handle rejection across get, get_mut, and remove
     assert_eq!(tbl.remove(h1).unwrap(), v1);
     assert!(tbl.remove(h1).is_err());
     let forged: u64 = kani::any();
     if forged != h2 {
         assert!(tbl.get(forged).is_err());
+        assert!(tbl.get_mut(forged).is_err());
+        assert!(tbl.remove(forged).is_err());
     }
 
     // Reusing freed slot increments generation cleanly; u32::MAX retires slot
@@ -186,28 +210,36 @@ fn kani_ffi_handle_bitpack_bijection() {
 }
 
 #[kani::proof]
-#[kani::unwind(10)]
+#[kani::unwind(16)]
 fn kani_ffi_payload_framing_roundtrip() {
-    let len: usize = kani::any();
-    kani::assume(len <= 8);
-    let data: [u8; 8] = kani::any();
-    let pad: usize = kani::any();
-    kani::assume(pad <= 3);
-    let total = 4 + len + pad;
-    let mut wire = [0u8; 15];
-    let le_len = (len as u32).to_le_bytes();
-    wire[0..4].copy_from_slice(&le_len);
-    for i in 0..len {
-        wire[4 + i] = data[i];
-    }
+    let total: usize = kani::any();
+    kani::assume(total <= 15);
+    let wire: [u8; 15] = kani::any();
     let res = extract_ffi_payload(&wire[..total]);
-    if pad == 0 || total % 4 == 0 {
-        let out = res.unwrap();
-        assert_eq!(out.len(), len);
-        for i in 0..len {
-            assert_eq!(out[i], data[i]);
-        }
+    if total < 4 {
+        assert_eq!(res, Err(ReturnCode::BadParameter));
     } else {
-        assert!(res.is_err());
+        let decl_len = u32::from_le_bytes([wire[0], wire[1], wire[2], wire[3]]) as usize;
+        let end = 4usize.checked_add(decl_len);
+        let expect_ok = decl_len <= MAX_FFI_PAYLOAD_LEN
+            && matches!(end, Some(e) if e <= total && {
+                let pad = total - e;
+                pad == 0 || (pad <= 3 && total.is_multiple_of(4) && {
+                    let mut z = true;
+                    let mut k = e;
+                    while k < total {
+                        if wire[k] != 0 { z = false; }
+                        k += 1;
+                    }
+                    z
+                })
+            });
+        assert_eq!(res.is_ok(), expect_ok);
+        if let Ok(out) = res {
+            assert_eq!(out.len(), decl_len);
+            for i in 0..decl_len {
+                assert_eq!(out[i], wire[4 + i]);
+            }
+        }
     }
 }

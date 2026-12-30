@@ -770,6 +770,11 @@ mod tests {
         );
         let exact32 = SequenceNumberSet::from_parts(SequenceNumber::ONE, 32, &[1]).unwrap();
         assert!(exact32.contains(SequenceNumber::new(0, 32)));
+        let exact256 =
+            SequenceNumberSet::from_parts(SequenceNumber::ONE, 256, &[0, 0, 0, 0, 0, 0, 0, 1])
+                .unwrap();
+        assert_eq!(exact256.num_bits(), 256);
+        assert!(exact256.contains(SequenceNumber::new(0, 256)));
         let empty = SequenceNumberSet::from_parts(SequenceNumber::ONE, 0, &[]).unwrap();
         assert_eq!(empty.num_words(), 0);
     }

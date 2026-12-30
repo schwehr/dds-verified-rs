@@ -1173,6 +1173,19 @@ mod tests {
             check_rxo_compatibility(&off, &r_own).first_incompatible,
             QosPolicyId::Ownership
         );
+        let mut o_excl = off;
+        o_excl.ownership.kind = OwnershipKind::Exclusive;
+        let r_shared = RequestedEndpointQos {
+            latency_budget: off.latency_budget,
+            ..Default::default()
+        };
+        let own_res = check_rxo_compatibility(&o_excl, &r_shared);
+        assert!(!own_res.compatible);
+        assert_eq!(own_res.first_incompatible, QosPolicyId::Ownership);
+        assert_eq!(
+            own_res.incompatible_policy_mask,
+            1u32 << (QosPolicyId::Ownership as u32)
+        );
         let mut r_liv = RequestedEndpointQos {
             latency_budget: off.latency_budget,
             ..Default::default()

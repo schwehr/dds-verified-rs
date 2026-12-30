@@ -441,6 +441,18 @@ mod tests {
             Err(ReturnCode::BadParameter)
         );
 
+        let d_max_ms = Duration::from_millis((i32::MAX as u64) * 1_000).unwrap();
+        assert_eq!(
+            d_max_ms,
+            Duration {
+                sec: i32::MAX,
+                nanosec: 0
+            }
+        );
+        assert_eq!(
+            Duration::from_millis(((i32::MAX as u64) + 1) * 1_000),
+            Err(ReturnCode::BadParameter)
+        );
         let d1 = Duration::new(1, 600_000_000).unwrap();
         let d2 = Duration::from_millis(2500).unwrap();
         assert_eq!(
