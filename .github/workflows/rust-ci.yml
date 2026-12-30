@@ -1,0 +1,112 @@
+name: Rust CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Rust Build, Lint, Safety & Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy, llvm-tools
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Formatting check
+        run: cargo fmt --check
+
+      - name: Clippy lint check
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Workspace tests (unit + doc tests)
+        run: cargo test --workspace
+
+      - name: Strict no_std check for dds-primitives
+        run: cargo check -p dds-primitives
+
+      - name: Release build check
+        run: cargo build --release --workspace
+
+      - name: Zero external deps, forbid(unsafe_code), no_std & LEDGER audit
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, subprocess
+          tree = subprocess.check_output(
+              ["cargo", "tree", "--workspace", "--all-features", "--edges", "normal,build,dev"],
+              text=True,
+          )
+          allowed = {
+              "dds-primitives": pathlib.Path("crates/dds-primitives").resolve(),
+              "dds-core": pathlib.Path("crates/dds-core").resolve(),
+              "dds-rpc": pathlib.Path("crates/dds-rpc").resolve(),
+              "dds-monitoring": pathlib.Path("crates/dds-monitoring").resolve(),
+              "dds-ffi": pathlib.Path("crates/dds-ffi").resolve(),
+              "dds-bench": pathlib.Path("crates/dds-bench").resolve(),
+          }
+          for raw in tree.splitlines():
+              s = raw.strip().lstrip("├└│─ ")
+              if not s or s.startswith("(*)"):
+                  continue
+              name = s.split()[0]
+              if name not in allowed:
+                  raise SystemExit(f"ERROR: Unexpected external dependency in cargo tree: {s}")
+              m = re.search(r"\(([^)]+)\)", s)
+              if m and pathlib.Path(m.group(1)).resolve() != allowed[name]:
+                  raise SystemExit(f"ERROR: Crate {name} path {m.group(1)} does not match workspace crate")
+          print("PASS: cargo tree (--all-features, normal+build+dev) confirms zero external Cargo deps.")
+
+          for crate in ("dds-primitives", "dds-core", "dds-rpc", "dds-monitoring", "dds-bench"):
+              lib = pathlib.Path(f"crates/{crate}/src/lib.rs")
+              target = lib if lib.exists() else pathlib.Path(f"crates/{crate}/src/main.rs")
+              lines = [ln.strip() for ln in target.read_text(encoding="utf-8").splitlines()]
+              if "#![forbid(unsafe_code)]" not in lines:
+                  raise SystemExit(f"ERROR: Missing top-level #![forbid(unsafe_code)] attribute in {target}")
+          handles_lines = [ln.strip() for ln in pathlib.Path("crates/dds-ffi/src/handles.rs").read_text(encoding="utf-8").splitlines()]
+          if "#![forbid(unsafe_code)]" not in handles_lines:
+              raise SystemExit("ERROR: Missing #![forbid(unsafe_code)] attribute in dds-ffi/src/handles.rs")
+
+          prim_src = pathlib.Path("crates/dds-primitives/src/lib.rs").read_text(encoding="utf-8")
+          if "#![cfg_attr(not(any(test, kani)), no_std)]" not in prim_src or "extern crate alloc" in prim_src:
+              raise SystemExit("ERROR: dds-primitives failed strict no_std / zero-alloc invariant")
+
+          allowed_unsafe_files = {
+              pathlib.Path("crates/dds-ffi/src/lib.rs"),
+              pathlib.Path("crates/dds-ffi/src/ffi_kani.rs"),
+          }
+          for rs in sorted(pathlib.Path("crates").rglob("*.rs")):
+              if rs in allowed_unsafe_files:
+                  continue
+              text = rs.read_text(encoding="utf-8")
+              for idx, ln in enumerate(text.splitlines(), 1):
+                  code = ln.split("//")[0]
+                  if re.search(r"\bunsafe\b", code) and "#![forbid(unsafe_code)]" not in ln:
+                      raise SystemExit(f"ERROR: Unexpected unsafe token outside dds-ffi at {rs}:{idx}: {ln}")
+
+          rows = [json.loads(line) for line in open("LEDGER.md", encoding="utf-8") if line.strip()]
+          print(f"PASS: unsafe isolation, strict no_std, and LEDGER.md JSONL ({len(rows)} rows) verified.")
+          PY
+
+      - name: Sysroot llvm-cov coverage gate (>99.0% per-crate & aggregate)
+        run: |
+          ./verify/run_coverage.sh /tmp/llvm_cov.json
+          python3 verify/audit_coverage.py /tmp/llvm_cov.json

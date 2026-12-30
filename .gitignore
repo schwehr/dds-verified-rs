@@ -18,6 +18,9 @@ verify/fuzz/artifacts/
 verify/fuzz/bin/
 papers/dds_verification/.quarto/
 papers/dds_verification/*_files/
+papers/dds_verification/paper.html
+papers/dds_verification/paper.pdf
+papers/dds_verification/paper.tex
 *.aux
 *.log
 *.out

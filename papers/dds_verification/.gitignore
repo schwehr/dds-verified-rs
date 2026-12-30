@@ -1,2 +1,5 @@
 /.quarto/
 **/*.quarto_ipynb
+/paper.html
+/paper.pdf
+/paper.tex

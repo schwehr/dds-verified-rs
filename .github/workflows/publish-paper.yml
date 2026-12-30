@@ -1,0 +1,104 @@
+name: Publish Paper
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - papers/dds_verification/**
+      - verify/check_paper_numbers.py
+      - BUGS.md
+      - LEDGER.md
+      - crates/dds-ffi/include/dds_verified.h
+      - .github/workflows/publish-paper.yml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - papers/dds_verification/**
+      - verify/check_paper_numbers.py
+      - BUGS.md
+      - LEDGER.md
+      - crates/dds-ffi/include/dds_verified.h
+      - .github/workflows/publish-paper.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Render Paper (HTML & PDF)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python figure dependencies
+        run: python3 -m pip install --upgrade pip matplotlib numpy
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Install TinyTeX for PDF rendering
+        run: quarto install tinytex --no-prompt
+
+      - name: Generate figures & audit telemetry numbers
+        run: |
+          python3 papers/dds_verification/scripts/generate_figures.py
+          python3 verify/check_paper_numbers.py
+
+      - name: Render Quarto paper (HTML & PDF)
+        run: quarto render papers/dds_verification/paper.qmd
+
+      - name: Verify non-empty rendered outputs & assemble Pages bundle
+        run: |
+          test -s papers/dds_verification/paper.html
+          test -s papers/dds_verification/paper.pdf
+          rm -rf "${{ runner.temp }}/paper_site"
+          mkdir -p "${{ runner.temp }}/paper_site/figures"
+          cp papers/dds_verification/paper.html "${{ runner.temp }}/paper_site/index.html"
+          cp papers/dds_verification/paper.html "${{ runner.temp }}/paper_site/paper.html"
+          cp papers/dds_verification/paper.pdf "${{ runner.temp }}/paper_site/paper.pdf"
+          cp papers/dds_verification/figures/*.svg "${{ runner.temp }}/paper_site/figures/"
+          cp papers/dds_verification/figures/*.pdf "${{ runner.temp }}/paper_site/figures/"
+          touch "${{ runner.temp }}/paper_site/.nojekyll"
+
+      - name: Upload paper HTML & PDF workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dds-verification-paper
+          path: |
+            papers/dds_verification/paper.html
+            papers/dds_verification/paper.pdf
+          retention-days: 90
+
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/paper_site
+
+  deploy:
+    name: Deploy Paper to GitHub Pages
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

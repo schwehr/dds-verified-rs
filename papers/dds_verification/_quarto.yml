@@ -28,6 +28,7 @@ format:
     theme: cosmo
     default-image-extension: svg
     embed-resources: true
+    format-links: [pdf]
     toc: true
     toc-depth: 3
     number-sections: true
